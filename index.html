@@ -37,6 +37,157 @@
 <body class="bg-slate-100 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 font-sans antialiased h-[100dvh] w-screen overflow-hidden flex flex-col select-none">
 
   <!-- ===================================================================== -->
+  <!-- 0. PANTALLA INICIAL DE CONFIGURACIÓN DEL PACIENTE                     -->
+  <!-- ===================================================================== -->
+  <div id="setupScreen" class="fixed inset-0 z-50 bg-slate-100/95 dark:bg-[#090d16]/95 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-3 sm:p-6">
+    <div class="max-w-2xl w-full bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto">
+      <!-- Cabecera -->
+      <div class="px-5 py-4 bg-gradient-to-r from-sky-600/10 via-indigo-600/10 to-transparent border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-md">
+            TIVA
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Configuración del Paciente</h1>
+              <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">PK/PD</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Define perfil clínico, modelo farmacocinético, opioide y dilución antes de simular.</p>
+          </div>
+        </div>
+        <button id="btnSetupTheme" type="button" class="h-8 w-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:border-sky-500 transition shrink-0" title="Alternar modo claro / oscuro">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+
+      <!-- Formulario -->
+      <div class="p-5 space-y-4">
+        <!-- Fila 1: Tipo de paciente y Género -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Tipo de Paciente</label>
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-[#0b111e] rounded-xl border border-slate-200 dark:border-slate-800">
+              <button type="button" data-ptype="adult" class="setup-ptype-btn py-2 px-3 rounded-lg text-xs font-semibold transition bg-white dark:bg-[#162033] text-sky-600 dark:text-sky-400 shadow-sm border border-sky-500/30">
+                Adulto (≥ 18 a)
+              </button>
+              <button type="button" data-ptype="pediatric" class="setup-ptype-btn py-2 px-3 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+                Pediátrico (&lt; 18 a)
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Género / Sexo Biológico</label>
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-[#0b111e] rounded-xl border border-slate-200 dark:border-slate-800">
+              <button type="button" data-sex="M" class="setup-sex-btn py-2 px-3 rounded-lg text-xs font-semibold transition bg-white dark:bg-[#162033] text-sky-600 dark:text-sky-400 shadow-sm border border-sky-500/30">
+                ♂ Masculino
+              </button>
+              <button type="button" data-sex="F" class="setup-sex-btn py-2 px-3 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+                ♀ Femenino
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila 2: Edad, Peso, Altura -->
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Datos Antropométricos</label>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
+              <label for="setupAge" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Edad (años)</label>
+              <div class="flex items-baseline gap-1">
+                <input type="number" id="setupAge" value="45" min="18" max="105" step="1" class="w-full bg-white dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+                <span class="text-xs text-slate-400 font-mono">a</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
+              <label for="setupWeight" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Peso (kg)</label>
+              <div class="flex items-baseline gap-1">
+                <input type="number" id="setupWeight" value="75" min="2" max="250" step="0.5" class="w-full bg-white dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+                <span class="text-xs text-slate-400 font-mono">kg</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-800 rounded-xl p-2.5">
+              <label for="setupHeight" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Altura (cm)</label>
+              <div class="flex items-baseline gap-1">
+                <input type="number" id="setupHeight" value="175" min="40" max="230" step="1" class="w-full bg-white dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+                <span class="text-xs text-slate-400 font-mono">cm</span>
+              </div>
+            </div>
+          </div>
+          <!-- Vista previa antropométrica -->
+          <div class="flex flex-wrap items-center gap-2 mt-2 text-[11px] font-mono">
+            <span id="setupChipBMI" class="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">IMC: 24.5 kg/m²</span>
+            <span id="setupChipLBM" class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-700 dark:text-sky-300">LBM: 58.4 kg</span>
+            <span id="setupChipIBM" class="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">IBM: 70.5 kg</span>
+          </div>
+        </div>
+
+        <!-- Fila 3: Modelo PK/PD y Opioide Concomitante -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="setupModel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Modelo PK/PD (Propofol)</label>
+            <select id="setupModel" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+              <option value="schnider">Schnider (1998) — Adulto</option>
+              <option value="marsh">Marsh (1991) — Adulto</option>
+              <option value="eleveld_prop">Eleveld (2018) — Universal (Adulto / Pediátrico)</option>
+            </select>
+            <p id="setupModelWarning" class="hidden mt-1.5 text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+              Nota: Schnider y Marsh están validados en adultos. Para pediatría se recomienda Eleveld (2018).
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Opioide Concomitante</label>
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-[#0b111e] rounded-xl border border-slate-200 dark:border-slate-800">
+              <button type="button" data-opioid="yes" class="setup-opioid-btn py-2 px-3 rounded-lg text-xs font-semibold transition bg-white dark:bg-[#162033] text-emerald-600 dark:text-emerald-400 shadow-sm border border-emerald-500/30">
+                Sí (Con opioide)
+              </button>
+              <button type="button" data-opioid="no" class="setup-opioid-btn py-2 px-3 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+                No (Sin opioide)
+              </button>
+            </div>
+            <p class="mt-1.5 text-[10px] text-slate-500 dark:text-slate-400">Ajusta el modelo Eleveld y activa/desactiva el canal de Remifentanilo.</p>
+          </div>
+        </div>
+
+        <!-- Fila 4: Dilución de la Droga -->
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Dilución de la Droga (Propofol)</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-conc="10" class="setup-conc-btn py-2 px-3 rounded-xl text-xs font-mono font-semibold border-2 border-sky-500 bg-sky-500/10 text-sky-700 dark:text-sky-300 transition">
+              10 mg/mL (1%)
+            </button>
+            <button type="button" data-conc="20" class="setup-conc-btn py-2 px-3 rounded-xl text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0b111e] text-slate-700 dark:text-slate-300 hover:border-sky-400 transition">
+              20 mg/mL (2%)
+            </button>
+            <button type="button" data-conc="custom" class="setup-conc-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0b111e] text-slate-700 dark:text-slate-300 hover:border-sky-400 transition">
+              Personalizada
+            </button>
+          </div>
+          <div id="setupCustomConcWrap" class="hidden mt-2 flex items-center gap-2 bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2">
+            <label for="setupCustomConc" class="text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0">Concentración personalizada:</label>
+            <input type="number" id="setupCustomConc" value="15" min="0.1" max="100" step="0.5" class="w-24 bg-white dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+            <span class="text-xs font-mono text-slate-500">mg/mL</span>
+          </div>
+        </div>
+
+        <div id="setupErrorMsg" class="hidden text-xs text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2 font-medium"></div>
+      </div>
+
+      <!-- Pie / Botón de Inicio -->
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-[#0b111e] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">Uso educativo y académico · Simulador PK/PD</span>
+        <button id="btnStartSim" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-500/20 transition flex items-center gap-2">
+          <span>Iniciar Simulación</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- 1. BARRA SUPERIOR ULTRA-COMPACTA (44px)                               -->
   <!-- ===================================================================== -->
   <header class="h-11 shrink-0 bg-white dark:bg-[#111827] border-b border-slate-200 dark:border-slate-800 px-2.5 flex items-center justify-between gap-2 z-30">
@@ -56,10 +207,15 @@
         <svg class="w-3 h-3 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
         <span class="hidden xl:inline">Uso Educativo</span>
       </button>
+      <button id="btnOpenSetup" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-sky-700 dark:text-sky-300 text-[11px] font-semibold transition" title="Volver a la pantalla de configuración inicial del paciente">
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="hidden sm:inline">Configurar</span>
+      </button>
     </div>
 
     <!-- Centro: Demografía Inline Editable (Desktop/Tablet) -->
     <div class="hidden lg:flex items-center gap-1.5 bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-xs">
+      <span id="chipPatientType" class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold text-[10px]">Adulto</span>
       <select id="topSex" class="bg-transparent font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer" title="Sexo biológico">
         <option value="M">♂ Masc</option>
         <option value="F">♀ Fem</option>
@@ -72,12 +228,12 @@
       </label>
       <label class="flex items-center gap-1 text-slate-500 dark:text-slate-400" title="Peso Total (kg)">
         <span>Peso</span>
-        <input type="number" id="topWeight" value="75" min="5" max="250" step="0.5" class="w-12 bg-white dark:bg-[#162033] border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+        <input type="number" id="topWeight" value="75" min="2" max="250" step="0.5" class="w-12 bg-white dark:bg-[#162033] border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
         <span>kg</span>
       </label>
       <label class="flex items-center gap-1 text-slate-500 dark:text-slate-400" title="Talla (cm)">
         <span>Talla</span>
-        <input type="number" id="topHeight" value="175" min="50" max="230" class="w-12 bg-white dark:bg-[#162033] border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+        <input type="number" id="topHeight" value="175" min="40" max="230" class="w-12 bg-white dark:bg-[#162033] border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
         <span>cm</span>
       </label>
       <span class="text-slate-300 dark:text-slate-700">|</span>
@@ -199,6 +355,15 @@
           <div>
             <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-0.5">Dilución Jeringa</label>
             <select id="concSelect" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-mono focus:outline-none focus:border-sky-500"></select>
+          </div>
+        </div>
+
+        <!-- Dilución personalizada en panel de canal -->
+        <div id="customConcMainWrap" class="hidden items-center justify-between gap-2 bg-slate-50 dark:bg-[#0b111e] px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px]">
+          <span class="text-slate-600 dark:text-slate-300">Dilución personalizada:</span>
+          <div class="flex items-center gap-1">
+            <input type="number" id="customConcMainInput" min="0.1" max="500" step="0.5" class="w-16 bg-white dark:bg-[#162033] border border-slate-300 dark:border-slate-700 rounded px-1.5 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+            <span id="customConcMainUnit" class="font-mono text-[10px] text-slate-400">mg/ml</span>
           </div>
         </div>
 
@@ -574,7 +739,7 @@
 
     // Estado central de la aplicación
     const state = {
-      patient: { age: 45, sex: 'M', weight: 75, height: 175, bmi: 24.49, lbm: 58.4, ibm: 70.5 },
+      patient: { patientType: 'adult', age: 45, sex: 'M', weight: 75, height: 175, bmi: 24.49, lbm: 58.4, ibm: 70.5 },
       activeDrug: 'propofol',
       durationMin: 120,
       currentTimeMin: 0,
@@ -638,7 +803,8 @@
         ? 1.10 * weight - 128 * Math.pow(weight / height, 2)
         : 1.07 * weight - 148 * Math.pow(weight / height, 2);
       const fallbackLbm = sex === 'M' ? 1.10 * weight * 0.85 : 1.07 * weight * 0.80;
-      if (lbm < 20 || isNaN(lbm)) lbm = Math.max(20, fallbackLbm);
+      const minLbm = weight < 25 ? 1 : 20;
+      if (lbm < minLbm || lbm > weight || isNaN(lbm)) lbm = Math.max(1, fallbackLbm);
 
       const hInches = height / 2.54;
       const ibm = (sex === 'M' ? 50.0 : 45.5) + 2.3 * Math.max(0, hInches - 60);
@@ -938,7 +1104,16 @@
       }
 
       const { bmi, lbm, ibm } = calcAnthropometrics(age, sex, weight, height);
-      state.patient = { age, sex, weight, height, bmi, lbm, ibm };
+      const patientType = age < 18 ? 'pediatric' : 'adult';
+      state.patient = { patientType, age, sex, weight, height, bmi, lbm, ibm };
+
+      const chipType = document.getElementById('chipPatientType');
+      if (chipType) {
+        chipType.textContent = patientType === 'pediatric' ? 'Pediátrico' : 'Adulto';
+        chipType.className = patientType === 'pediatric'
+          ? 'px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold text-[10px]'
+          : 'px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold text-[10px]';
+      }
 
       document.getElementById('chipBMI').textContent = `IMC ${bmi.toFixed(1)}`;
       document.getElementById('chipLBM').textContent = `LBM ${lbm.toFixed(1)}`;
@@ -990,7 +1165,31 @@
         opt.textContent = c.label;
         concSel.appendChild(opt);
       });
-      concSel.value = ch.concentration;
+      const customOpt = document.createElement('option');
+      customOpt.value = 'custom';
+      customOpt.textContent = 'Personalizada...';
+      concSel.appendChild(customOpt);
+
+      const isPresetConc = cfg.concentrations.some(c => c.value === ch.concentration);
+      const customWrap = document.getElementById('customConcMainWrap');
+      const customInput = document.getElementById('customConcMainInput');
+      const customUnit = document.getElementById('customConcMainUnit');
+      if (customUnit) customUnit.textContent = `${cfg.doseUnit}/ml`;
+
+      if (isPresetConc) {
+        concSel.value = ch.concentration;
+        if (customWrap) {
+          customWrap.classList.add('hidden');
+          customWrap.classList.remove('flex');
+        }
+      } else {
+        concSel.value = 'custom';
+        if (customWrap && customInput) {
+          customWrap.classList.remove('hidden');
+          customWrap.classList.add('flex');
+          customInput.value = ch.concentration;
+        }
+      }
 
       // Fila Eleveld opiáceos
       const opRow = document.getElementById('eleveldOpioidRow');
@@ -1526,6 +1725,196 @@
         document.documentElement.classList.toggle('dark');
         drawChart();
       });
+      document.getElementById('btnSetupTheme').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        drawChart();
+      });
+
+      // Pantalla inicial de configuración del paciente
+      const setupState = {
+        patientType: 'adult',
+        sex: 'M',
+        withOpioid: true,
+        concMode: '10'
+      };
+
+      const setupScreen = document.getElementById('setupScreen');
+      const setupAge = document.getElementById('setupAge');
+      const setupWeight = document.getElementById('setupWeight');
+      const setupHeight = document.getElementById('setupHeight');
+      const setupModel = document.getElementById('setupModel');
+      const setupModelWarning = document.getElementById('setupModelWarning');
+      const setupCustomConcWrap = document.getElementById('setupCustomConcWrap');
+      const setupCustomConc = document.getElementById('setupCustomConc');
+      const setupErrorMsg = document.getElementById('setupErrorMsg');
+
+      function updateSetupPreview() {
+        const age = parseFloat(setupAge.value) || 0;
+        const weight = parseFloat(setupWeight.value) || 0;
+        const height = parseFloat(setupHeight.value) || 0;
+        if (age > 0 && weight > 0 && height > 0) {
+          const { bmi, lbm, ibm } = calcAnthropometrics(age, setupState.sex, weight, height);
+          document.getElementById('setupChipBMI').textContent = `IMC: ${bmi.toFixed(1)} kg/m²`;
+          document.getElementById('setupChipLBM').textContent = `LBM: ${lbm.toFixed(1)} kg`;
+          document.getElementById('setupChipIBM').textContent = `IBM: ${ibm.toFixed(1)} kg`;
+        }
+        const isPed = setupState.patientType === 'pediatric';
+        const isAdultOnlyModel = setupModel.value === 'schnider' || setupModel.value === 'marsh';
+        setupModelWarning.classList.toggle('hidden', !(isPed && isAdultOnlyModel));
+      }
+
+      function renderSetupButtons() {
+        document.querySelectorAll('.setup-ptype-btn').forEach(btn => {
+          const active = btn.dataset.ptype === setupState.patientType;
+          btn.className = active
+            ? 'setup-ptype-btn py-2 px-3 rounded-lg text-xs font-semibold transition bg-white dark:bg-[#162033] text-sky-600 dark:text-sky-400 shadow-sm border border-sky-500/30'
+            : 'setup-ptype-btn py-2 px-3 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        });
+        document.querySelectorAll('.setup-sex-btn').forEach(btn => {
+          const active = btn.dataset.sex === setupState.sex;
+          btn.className = active
+            ? 'setup-sex-btn py-2 px-3 rounded-lg text-xs font-semibold transition bg-white dark:bg-[#162033] text-sky-600 dark:text-sky-400 shadow-sm border border-sky-500/30'
+            : 'setup-sex-btn py-2 px-3 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        });
+        document.querySelectorAll('.setup-opioid-btn').forEach(btn => {
+          const active = (btn.dataset.opioid === 'yes') === setupState.withOpioid;
+          btn.className = active
+            ? 'setup-opioid-btn py-2 px-3 rounded-lg text-xs font-semibold transition bg-white dark:bg-[#162033] text-emerald-600 dark:text-emerald-400 shadow-sm border border-emerald-500/30'
+            : 'setup-opioid-btn py-2 px-3 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        });
+        document.querySelectorAll('.setup-conc-btn').forEach(btn => {
+          const active = btn.dataset.conc === setupState.concMode;
+          btn.className = active
+            ? 'setup-conc-btn py-2 px-3 rounded-xl text-xs font-mono font-semibold border-2 border-sky-500 bg-sky-500/10 text-sky-700 dark:text-sky-300 transition'
+            : 'setup-conc-btn py-2 px-3 rounded-xl text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0b111e] text-slate-700 dark:text-slate-300 hover:border-sky-400 transition';
+        });
+        setupCustomConcWrap.classList.toggle('hidden', setupState.concMode !== 'custom');
+        setupCustomConcWrap.classList.toggle('flex', setupState.concMode === 'custom');
+      }
+
+      document.querySelectorAll('.setup-ptype-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextType = btn.dataset.ptype;
+          if (nextType === setupState.patientType) return;
+          setupState.patientType = nextType;
+          if (nextType === 'pediatric') {
+            setupAge.min = 1;
+            setupAge.max = 17;
+            if (parseFloat(setupAge.value) >= 18) setupAge.value = 6;
+            if (parseFloat(setupWeight.value) > 55) setupWeight.value = 22;
+            if (parseFloat(setupHeight.value) > 155) setupHeight.value = 115;
+            setupModel.value = 'eleveld_prop';
+          } else {
+            setupAge.min = 18;
+            setupAge.max = 105;
+            if (parseFloat(setupAge.value) < 18) setupAge.value = 45;
+            if (parseFloat(setupWeight.value) < 35) setupWeight.value = 75;
+            if (parseFloat(setupHeight.value) < 130) setupHeight.value = 175;
+          }
+          renderSetupButtons();
+          updateSetupPreview();
+        });
+      });
+
+      document.querySelectorAll('.setup-sex-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setupState.sex = btn.dataset.sex;
+          renderSetupButtons();
+          updateSetupPreview();
+        });
+      });
+
+      document.querySelectorAll('.setup-opioid-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setupState.withOpioid = btn.dataset.opioid === 'yes';
+          renderSetupButtons();
+        });
+      });
+
+      document.querySelectorAll('.setup-conc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setupState.concMode = btn.dataset.conc;
+          renderSetupButtons();
+        });
+      });
+
+      [setupAge, setupWeight, setupHeight].forEach(el => {
+        el.addEventListener('input', updateSetupPreview);
+      });
+      setupModel.addEventListener('change', updateSetupPreview);
+
+      document.getElementById('btnOpenSetup').addEventListener('click', () => {
+        if (state.isPlaying) togglePlay(false);
+        setupState.patientType = state.patient.age < 18 ? 'pediatric' : 'adult';
+        setupState.sex = state.patient.sex;
+        setupState.withOpioid = state.channels.propofol.withOpioid;
+        setupAge.min = setupState.patientType === 'pediatric' ? 1 : 18;
+        setupAge.max = setupState.patientType === 'pediatric' ? 17 : 105;
+        setupAge.value = state.patient.age;
+        setupWeight.value = state.patient.weight;
+        setupHeight.value = state.patient.height;
+        setupModel.value = state.channels.propofol.model;
+        const propConc = state.channels.propofol.concentration;
+        if (propConc === 10 || propConc === 20) {
+          setupState.concMode = String(propConc);
+        } else {
+          setupState.concMode = 'custom';
+          setupCustomConc.value = propConc;
+        }
+        setupErrorMsg.classList.add('hidden');
+        renderSetupButtons();
+        updateSetupPreview();
+        setupScreen.classList.remove('hidden');
+      });
+
+      document.getElementById('btnStartSim').addEventListener('click', () => {
+        const age = parseFloat(setupAge.value);
+        const weight = parseFloat(setupWeight.value);
+        const height = parseFloat(setupHeight.value);
+        const conc = setupState.concMode === 'custom'
+          ? parseFloat(setupCustomConc.value)
+          : parseFloat(setupState.concMode);
+
+        if (!age || age < 0.5 || age > 110 || !weight || weight < 1 || weight > 300 || !height || height < 35 || height > 240) {
+          setupErrorMsg.textContent = 'Por favor ingresa valores válidos para edad, peso y altura.';
+          setupErrorMsg.classList.remove('hidden');
+          return;
+        }
+        if (!conc || conc <= 0 || conc > 500) {
+          setupErrorMsg.textContent = 'Por favor ingresa una dilución válida en mg/mL (mayor a 0).';
+          setupErrorMsg.classList.remove('hidden');
+          return;
+        }
+        setupErrorMsg.classList.add('hidden');
+
+        // Aplicar demografía a los controles principales
+        document.getElementById('topSex').value = setupState.sex;
+        document.getElementById('topAge').value = age;
+        document.getElementById('topWeight').value = weight;
+        document.getElementById('topHeight').value = height;
+        syncPatientInputs('top');
+        state.patient.patientType = setupState.patientType;
+
+        // Aplicar modelo, opioide y dilución a Propofol (y ajustar Remifentanilo)
+        state.channels.propofol.model = setupModel.value;
+        state.channels.propofol.withOpioid = setupState.withOpioid;
+        state.channels.propofol.concentration = conc;
+        state.channels.remifentanil.enabled = setupState.withOpioid;
+        if (setupState.patientType === 'pediatric') {
+          state.channels.remifentanil.model = 'eleveld_remi';
+        }
+        const remiChk = document.querySelector('.drug-enable-chk[data-enable="remifentanil"]');
+        if (remiChk) remiChk.checked = setupState.withOpioid;
+
+        state.activeDrug = 'propofol';
+        state.currentTimeMin = 0;
+        setupScreen.classList.add('hidden');
+        recalcAndRender();
+        updateTelemetry();
+        drawChart();
+      });
+
+      updateSetupPreview();
 
       // Entradas demográficas (Barra superior y pestaña móvil)
       ['topSex', 'topAge', 'topWeight', 'topHeight'].forEach(id => {
@@ -1578,8 +1967,28 @@
       });
 
       document.getElementById('concSelect').addEventListener('change', (e) => {
-        state.channels[state.activeDrug].concentration = parseFloat(e.target.value);
-        recalcAndRender();
+        const customWrap = document.getElementById('customConcMainWrap');
+        const customInput = document.getElementById('customConcMainInput');
+        if (e.target.value === 'custom') {
+          customWrap.classList.remove('hidden');
+          customWrap.classList.add('flex');
+          const current = state.channels[state.activeDrug].concentration;
+          customInput.value = current;
+          customInput.focus();
+        } else {
+          customWrap.classList.add('hidden');
+          customWrap.classList.remove('flex');
+          state.channels[state.activeDrug].concentration = parseFloat(e.target.value);
+          recalcAndRender();
+        }
+      });
+
+      document.getElementById('customConcMainInput').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (val && val > 0) {
+          state.channels[state.activeDrug].concentration = val;
+          recalcAndRender();
+        }
       });
 
       document.getElementById('chkOpioid').addEventListener('change', (e) => {
