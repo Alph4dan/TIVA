@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SimTIVA PK/PD — Simulador Clínico Compacto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 font-sans antialiased h-[100dvh] w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- ===================================================================== -->
+  <!-- 1. BARRA SUPERIOR ULTRA-COMPACTA (44px)                               -->
+  <!-- ===================================================================== -->
+  <header class="h-11 shrink-0 bg-white dark:bg-[#111827] border-b border-slate-200 dark:border-slate-800 px-2.5 flex items-center justify-between gap-2 z-30">
+    
+    <!-- Izquierda: Logo + Advertencia Compacta -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">
+        TIVA
+      </div>
+      <div class="leading-none">
+        <div class="flex items-center gap-1.5">
+          <span class="font-bold text-sm tracking-tight">SimTIVA</span>
+          <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">PK/PD</span>
+        </div>
+      </div>
+      <button id="btnDisclaimer" class="hidden sm:flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10px] font-medium hover:bg-amber-500/20 transition" title="Solo uso docente y académico. No usar en pacientes reales.">
+        <svg class="w-3 h-3 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span class="hidden xl:inline">Uso Educativo</span>
+      </button>
+    </div>
+
+    <!-- Centro: Demografía Inline Editable (Desktop/Tablet) -->
+    <div class="hidden lg:flex items-center gap-1.5 bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-xs">
+      <select id="topSex" class="bg-transparent font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer" title="Sexo biológico">
+        <option value="M">♂ Masc</option>
+        <option value="F">♀ Fem</option>
+      </select>
+      <span class="text-slate-300 dark:text-slate-700">|</span>
+      <label class="flex items-center gap-1 text-slate-500 dark:text-slate-400" title="Edad (años)">
+        <span>Edad</span>
+        <input type="number" id="topAge" value="45" min="1" max="105" class="w-10 bg-white dark:bg-[#162033] border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+        <span>a</span>
+      </label>
+      <label class="flex items-center gap-1 text-slate-500 dark:text-slate-400" title="Peso Total (kg)">
+        <span>Peso</span>
+        <input type="number" id="topWeight" value="75" min="5" max="250" step="0.5" class="w-12 bg-white dark:bg-[#162033] border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+        <span>kg</span>
+      </label>
+      <label class="flex items-center gap-1 text-slate-500 dark:text-slate-400" title="Talla (cm)">
+        <span>Talla</span>
+        <input type="number" id="topHeight" value="175" min="50" max="230" class="w-12 bg-white dark:bg-[#162033] border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+        <span>cm</span>
+      </label>
+      <span class="text-slate-300 dark:text-slate-700">|</span>
+      <div class="flex items-center gap-1 font-mono text-[11px]">
+        <span class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300" id="chipBMI" title="Índice de Masa Corporal">IMC 24.5</span>
+        <span class="px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300" id="chipLBM" title="Masa Corporal Magra (James)">LBM 58.4</span>
+        <span class="hidden 2xl:inline px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400" id="chipIBM" title="Peso Corporal Ideal (Devine)">IBM 70.5</span>
+      </div>
+      <button id="btnOpenPKModal" class="ml-0.5 px-1.5 py-0.5 rounded bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 font-mono text-[10px] font-semibold border border-indigo-500/25 transition" title="Ver constantes compartimentales V1..V3, k10..ke0">
+        PK ⓘ
+      </button>
+    </div>
+
+    <!-- Derecha: Controles Globales de Tiempo y Simulación -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <!-- Reloj Digital -->
+      <div id="headerClock" class="font-mono font-bold text-xs sm:text-sm px-2 py-1 rounded-lg bg-slate-900 text-emerald-400 dark:bg-black border border-slate-700 tracking-wider">
+        00:00:00
+      </div>
+
+      <!-- Botón Play / Pausa -->
+      <button id="btnPlayPause" class="h-7 px-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1 transition shadow-sm">
+        <svg id="iconPlay" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+        <svg id="iconPause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+        <span id="txtPlayPause" class="hidden sm:inline">Play</span>
+      </button>
+
+      <!-- Velocidades -->
+      <div class="hidden md:flex items-center bg-slate-100 dark:bg-[#0b111e] rounded-lg p-0.5 border border-slate-200 dark:border-slate-800 text-[11px] font-mono">
+        <button data-speed="1" class="speed-btn px-1.5 py-0.5 rounded text-slate-500 hover:text-sky-600">1x</button>
+        <button data-speed="10" class="speed-btn px-1.5 py-0.5 rounded text-slate-500 hover:text-sky-600">10x</button>
+        <button data-speed="60" class="speed-btn px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold">60x</button>
+      </div>
+
+      <!-- Instantáneo & Reset -->
+      <button id="btnInstant" class="h-7 px-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[11px] font-medium transition" title="Calcular hasta el final del horizonte">
+        Final
+      </button>
+      <button id="btnReset" class="h-7 px-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 hover:text-rose-600 border border-slate-200 dark:border-slate-700 text-[11px] font-medium transition" title="Reiniciar simulación a 00:00">
+        ↺
+      </button>
+
+      <!-- Horizonte Temporal -->
+      <select id="simDuration" class="h-7 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-1.5 text-[11px] font-mono focus:outline-none" title="Horizonte temporal">
+        <option value="60">60m</option>
+        <option value="120" selected>120m</option>
+        <option value="180">180m</option>
+        <option value="360">360m</option>
+      </select>
+
+      <!-- Botón Tema Quirófano (Claro/Oscuro) -->
+      <button id="btnTheme" class="h-7 w-7 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:border-sky-500 transition" title="Alternar modo claro / quirófano oscuro">
+        <svg class="w-3.5 h-3.5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <svg class="w-3.5 h-3.5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. CUERPO PRINCIPAL VIEWPORT-LOCKED (SIN SCROLL VERTICAL DE PÁGINA)   -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12 gap-2 p-2 overflow-hidden">
+
+    <!-- =================================================================== -->
+    <!-- COLUMNA IZQUIERDA: CANALES DE BOMBA TCI Y CRONOGRAMA (4 cols)       -->
+    <!-- =================================================================== -->
+    <section id="panelPump" class="lg:col-span-4 h-full flex flex-col gap-2 min-h-0">
+
+      <!-- Pestañas de Canales de Bomba (Propofol / Remifentanilo / Dexmedetomidina) -->
+      <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 shrink-0 shadow-sm">
+        <div class="grid grid-cols-3 gap-1">
+          <!-- Canal 1: Propofol -->
+          <button data-drug="propofol" class="drug-tab flex flex-col items-start p-2 rounded-lg border-2 border-sky-500 bg-sky-500/10 transition text-left relative">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-bold text-sky-700 dark:text-sky-300">Propofol</span>
+              <input type="checkbox" data-enable="propofol" checked class="drug-enable-chk w-3.5 h-3.5 accent-sky-600 rounded cursor-pointer" title="Activar/Desactivar bomba en simulación">
+            </div>
+            <span id="tabSub_propofol" class="text-[10px] font-mono text-slate-600 dark:text-slate-400 mt-0.5 truncate w-full">Ce: 0.00 mcg/ml</span>
+          </button>
+
+          <!-- Canal 2: Remifentanilo -->
+          <button data-drug="remifentanil" class="drug-tab flex flex-col items-start p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-rose-400/60 transition text-left relative">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-bold text-rose-600 dark:text-rose-400">Remifentanilo</span>
+              <input type="checkbox" data-enable="remifentanil" checked class="drug-enable-chk w-3.5 h-3.5 accent-rose-600 rounded cursor-pointer" title="Activar/Desactivar bomba en simulación">
+            </div>
+            <span id="tabSub_remifentanil" class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate w-full">Ce: 0.00 ng/ml</span>
+          </button>
+
+          <!-- Canal 3: Dexmedetomidina -->
+          <button data-drug="dexmedetomidine" class="drug-tab flex flex-col items-start p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-emerald-400/60 transition text-left relative">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Dexmedetom.</span>
+              <input type="checkbox" data-enable="dexmedetomidine" class="drug-enable-chk w-3.5 h-3.5 accent-emerald-600 rounded cursor-pointer" title="Activar/Desactivar bomba en simulación">
+            </div>
+            <span id="tabSub_dexmedetomidine" class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate w-full">Apagada</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Configuración Compacta del Canal Activo -->
+      <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 shrink-0 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span id="activeDrugDot" class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            <h2 id="activeDrugTitle" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Canal: Propofol</h2>
+          </div>
+          <label class="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" id="chkDrugActive" checked class="w-3.5 h-3.5 accent-sky-600 rounded">
+            <span>Bomba Encendida</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-0.5">Modelo PK/PD</label>
+            <select id="modelSelect" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-medium focus:outline-none focus:border-sky-500"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-0.5">Dilución Jeringa</label>
+            <select id="concSelect" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-mono focus:outline-none focus:border-sky-500"></select>
+          </div>
+        </div>
+
+        <!-- Opción Eleveld Opiáceos (solo visible cuando aplica) -->
+        <div id="eleveldOpioidRow" class="hidden items-center justify-between bg-slate-50 dark:bg-[#0b111e] px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px]">
+          <span class="text-slate-600 dark:text-slate-300">Con opiáceos concomitantes (Eleveld)</span>
+          <input type="checkbox" id="chkOpioid" checked class="w-3.5 h-3.5 accent-sky-500 rounded cursor-pointer">
+        </div>
+      </div>
+
+      <!-- Tabla Cronológica de Pasos / Cambios de Diana con Scroll Interno -->
+      <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 flex-1 min-h-0 flex flex-col shadow-sm">
+        <div class="flex items-center justify-between mb-1.5 shrink-0">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Programación de Bomba</span>
+          <div class="flex items-center gap-2">
+            <button id="btnStopAtCurrent" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition" title="Detener infusión en el minuto actual">
+              Parar en t actual
+            </button>
+            <button id="btnClearEvents" class="text-[10px] text-slate-400 hover:text-rose-500 transition">Vaciar</button>
+          </div>
+        </div>
+
+        <!-- Cabecera de tabla -->
+        <div class="grid grid-cols-12 gap-1 px-2 py-1 bg-slate-100 dark:bg-[#0b111e] rounded-t-lg text-[10px] font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800 shrink-0">
+          <div class="col-span-2">Min</div>
+          <div class="col-span-4">Modo</div>
+          <div class="col-span-3">Diana / Tasa</div>
+          <div class="col-span-2">Bolo</div>
+          <div class="col-span-1 text-right"></div>
+        </div>
+
+        <!-- Cuerpo desplazable -->
+        <div id="eventList" class="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70 text-xs">
+          <!-- Filas dinámicas -->
+        </div>
+
+        <!-- Fila Rápida Inferior para Añadir Paso -->
+        <div class="pt-2 mt-1.5 border-t border-slate-200 dark:border-slate-800 shrink-0 space-y-1.5">
+          <div class="grid grid-cols-12 gap-1 items-center">
+            <div class="col-span-2">
+              <input type="number" id="newEvTime" value="0" min="0" max="360" step="1" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded px-1.5 py-1 text-xs font-mono text-center focus:outline-none focus:border-sky-500" title="Minuto (t)">
+            </div>
+            <div class="col-span-4">
+              <select id="newEvMode" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded px-1 py-1 text-[11px] font-medium focus:outline-none focus:border-sky-500" title="Modo de infusión Fresenius TCI / Manual">
+                <option value="TCI_Ce">CeT (Diana Efecto)</option>
+                <option value="TCI_Cp">CpT (Diana Plasma)</option>
+                <option value="MAN_mg_kg_h">mg/kg/h</option>
+                <option value="MAN_mcg_kg_min">mcg/kg/min</option>
+                <option value="MAN_ml_h">ml/h</option>
+              </select>
+            </div>
+            <div class="col-span-3">
+              <input type="number" id="newEvVal" value="3.5" min="0" max="2000" step="0.1" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded px-1.5 py-1 text-xs font-mono text-center focus:outline-none focus:border-sky-500" title="Concentración diana (CeT / CpT) o velocidad">
+            </div>
+            <div class="col-span-3">
+              <input type="number" id="newEvBolus" value="0" min="0" max="2000" step="1" placeholder="Bolo" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded px-1.5 py-1 text-xs font-mono text-center focus:outline-none focus:border-sky-500" title="Bolo opcional (solo modo manual)">
+            </div>
+          </div>
+          <button id="btnAddStep" class="w-full py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition flex items-center justify-center gap-1 shadow-sm">
+            <span>+ Añadir / Actualizar Paso</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- COLUMNA DERECHA: TELEMETRÍA KPI, LIENZO GRÁFICO Y PRESETS (8 cols)  -->
+    <!-- =================================================================== -->
+    <section id="panelChart" class="lg:col-span-8 h-full flex flex-col gap-2 min-h-0">
+
+      <!-- 1. Tira Superior de Telemetría Clínica (1 fila compacta de 6 KPIs) -->
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 shrink-0">
+        <!-- Ce -->
+        <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 shadow-sm" title="Concentración Calculada en Sitio Efecto (Ce) y Diana (CeT)">
+          <div class="flex items-center justify-between text-[10px] font-bold text-slate-400">
+            <span>Ce <span class="font-normal text-[9px]">(Efecto)</span></span>
+            <span id="kpiUnitCe" class="font-mono">mcg/ml</span>
+          </div>
+          <div id="kpiCe" class="text-lg sm:text-xl font-bold font-mono text-sky-600 dark:text-sky-400 leading-tight">0.00</div>
+          <div id="kpiTargetCe" class="text-[10px] font-mono text-slate-500 truncate">CeT: —</div>
+        </div>
+
+        <!-- Cp -->
+        <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 shadow-sm" title="Concentración Plasmática Calculada (Cp) y Diana (CpT)">
+          <div class="flex items-center justify-between text-[10px] font-bold text-slate-400">
+            <span>Cp <span class="font-normal text-[9px]">(Plasma)</span></span>
+            <span id="kpiUnitCp" class="font-mono">mcg/ml</span>
+          </div>
+          <div id="kpiCp" class="text-lg sm:text-xl font-bold font-mono text-slate-800 dark:text-slate-100 leading-tight">0.00</div>
+          <div id="kpiTargetCp" class="text-[10px] font-mono text-slate-500 truncate">CpT: —</div>
+        </div>
+
+        <!-- Velocidad Infusión -->
+        <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 shadow-sm">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase text-slate-400">
+            <span>Infusión</span>
+            <span class="font-mono">ml/h</span>
+          </div>
+          <div id="kpiRateMl" class="text-lg sm:text-xl font-bold font-mono text-amber-600 dark:text-amber-400 leading-tight">0.0</div>
+          <div id="kpiRateWeight" class="text-[10px] font-mono text-slate-500 truncate">0.00 mg/kg/h</div>
+        </div>
+
+        <!-- Dosis Acumulada -->
+        <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 shadow-sm">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase text-slate-400">
+            <span>Acumulado</span>
+            <span id="kpiUnitDose" class="font-mono">mg</span>
+          </div>
+          <div id="kpiTotalDose" class="text-lg sm:text-xl font-bold font-mono text-slate-800 dark:text-slate-100 leading-tight">0.0</div>
+          <div id="kpiTotalVol" class="text-[10px] font-mono text-slate-500 truncate">0.0 ml</div>
+        </div>
+
+        <!-- Tiempo de Despertar / Decremento -->
+        <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 shadow-sm" title="Tiempo estimado hasta alcanzar la Ce de despertar si se detiene la infusión">
+          <div class="flex items-center justify-between text-[10px] font-bold text-purple-500 dark:text-purple-400">
+            <span>Ce Despertar</span>
+            <input type="number" id="wakeThresholdInput" value="1.2" step="0.1" min="0.05" max="20" class="w-10 bg-slate-100 dark:bg-slate-800 rounded px-1 text-right font-mono text-[10px] text-purple-600 dark:text-purple-300 focus:outline-none" title="Concentración Ce de despertar">
+          </div>
+          <div id="kpiWakeTime" class="text-lg sm:text-xl font-bold font-mono text-purple-600 dark:text-purple-400 leading-tight">0.0 <span class="text-xs font-normal">m</span></div>
+          <div class="text-[10px] font-mono text-slate-500 truncate">Si para ahora</div>
+        </div>
+
+        <!-- CSHT -->
+        <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 shadow-sm">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase text-slate-400">
+            <span>CSHT</span>
+            <span class="font-mono">t½ ctx</span>
+          </div>
+          <div id="kpiCSHT" class="text-lg sm:text-xl font-bold font-mono text-slate-800 dark:text-slate-100 leading-tight">— <span class="text-xs font-normal">m</span></div>
+          <div class="text-[10px] font-mono text-slate-500 truncate">Caída 50% Cp</div>
+        </div>
+      </div>
+
+      <!-- 2. Lienzo Gráfico Principal Dual-Pane (Concentraciones arriba + Tasa Infusión abajo) -->
+      <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-2 flex-1 min-h-0 flex flex-col shadow-sm">
+        <!-- Cabecera interna de leyenda de gráfica -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-1.5 shrink-0 text-[11px]">
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-slate-700 dark:text-slate-200" id="chartHeaderTitle">Propofol (Schnider)</span>
+            <div class="flex items-center gap-2.5">
+              <span class="flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300" title="Concentración Calculada en Sitio Efecto">
+                <span class="w-3 h-0.5 bg-sky-500 inline-block"></span> Ce (Efecto)
+              </span>
+              <span class="flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300" title="Concentración Plasmática Calculada">
+                <span class="w-3 h-0 border-t-2 border-dashed border-sky-400 inline-block"></span> Cp (Plasma)
+              </span>
+              <span class="flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400" title="Concentración Diana programada (CeT o CpT)">
+                <span class="w-3 h-0 border-t-2 border-dotted border-amber-500 inline-block"></span> CeT / CpT
+              </span>
+              <span class="hidden sm:flex items-center gap-1 font-medium text-purple-600 dark:text-purple-400">
+                <span class="w-3 h-0 border-t border-dashed border-purple-500 inline-block"></span> Ce Despertar
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label class="flex items-center gap-1 text-[10px] text-slate-500 cursor-pointer">
+              <input type="checkbox" id="chkShowAllDrugs" checked class="accent-sky-500 rounded">
+              <span>Mostrar canales activos</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Contenedor del Canvas con ResizeObserver -->
+        <div id="chartWrapper" class="relative flex-1 min-h-0 w-full rounded-lg overflow-hidden bg-slate-50 dark:bg-[#090d16] border border-slate-200/80 dark:border-slate-800 cursor-crosshair">
+          <canvas id="simCanvas" class="block w-full h-full"></canvas>
+
+          <!-- Tooltip Flotante Compacto -->
+          <div id="chartTooltip" class="pointer-events-none hidden absolute z-20 bg-white/95 dark:bg-[#111827]/95 backdrop-blur border border-slate-300 dark:border-slate-700 rounded-lg p-2 shadow-xl text-[11px] font-mono min-w-[185px]">
+            <div class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-1 mb-1 font-bold">
+              <span>Tiempo:</span>
+              <span id="ttTime" class="text-sky-600 dark:text-sky-400">0.0 min</span>
+            </div>
+            <div id="ttBody" class="space-y-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Barra Inferior de Presets Clínicos Rápidos (1 línea compacta) -->
+      <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 shrink-0 flex items-center justify-between gap-2 overflow-x-auto shadow-sm">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Presets:</span>
+          <button data-preset="standard" class="preset-btn px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-sky-500/15 hover:text-sky-600 dark:hover:text-sky-300 text-[11px] font-medium transition whitespace-nowrap">
+            TIVA CeT (Prop 3.0 + Remi 3.5)
+          </button>
+          <button data-preset="fast45" class="preset-btn px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-sky-500/15 hover:text-sky-600 dark:hover:text-sky-300 text-[11px] font-medium transition whitespace-nowrap">
+            Corta 45m (CeT 3.2 / 4.0)
+          </button>
+          <button data-preset="sedation" class="preset-btn px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 hover:text-emerald-600 dark:hover:text-emerald-300 text-[11px] font-medium transition whitespace-nowrap">
+            Sedación CeT (Prop 1.5 + Dex 0.6)
+          </button>
+          <button data-preset="wakeup" class="preset-btn px-2 py-1 rounded-md bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-300 border border-purple-500/20 text-[11px] font-semibold transition whitespace-nowrap">
+            Parar Bomba (CeT = 0)
+          </button>
+        </div>
+
+        <button id="btnOpenPKModal2" class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[11px] font-mono font-semibold shrink-0 transition">
+          <span>Parámetros PK</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA MÓVIL EXCLUSIVA: PACIENTE Y PARÁMETROS PK (< 1024px)         -->
+    <!-- =================================================================== -->
+    <section id="panelMobilePatient" class="hidden lg:hidden h-full flex-col gap-2 min-h-0 overflow-y-auto">
+      <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Datos Antropométricos del Paciente</h3>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">Sexo Biológico</label>
+            <select id="mobSex" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 font-semibold">
+              <option value="M">Masculino</option>
+              <option value="F">Femenino</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Edad (años)</label>
+            <input type="number" id="mobAge" value="45" min="1" max="105" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 font-mono font-semibold">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Peso Total (kg)</label>
+            <input type="number" id="mobWeight" value="75" min="5" max="250" step="0.5" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 font-mono font-semibold">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Talla (cm)</label>
+            <input type="number" id="mobHeight" value="175" min="50" max="230" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 font-mono font-semibold">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-center font-mono">
+          <div class="bg-slate-50 dark:bg-[#0b111e] p-2 rounded-lg">
+            <div class="text-[10px] text-slate-400">IMC</div>
+            <div id="mobBMI" class="text-sm font-bold">24.5</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-[#0b111e] p-2 rounded-lg">
+            <div class="text-[10px] text-slate-400">LBM (James)</div>
+            <div id="mobLBM" class="text-sm font-bold text-sky-500">58.4 kg</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-[#0b111e] p-2 rounded-lg">
+            <div class="text-[10px] text-slate-400">IBM (Devine)</div>
+            <div id="mobIBM" class="text-sm font-bold">70.5 kg</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Constantes PK en móvil -->
+      <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500" id="mobPkTitle">Parámetros Compartimentales</h3>
+        <div id="mobPkGrid" class="grid grid-cols-3 gap-1.5 text-xs font-mono"></div>
+        <p id="mobPkNotes" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-1"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 3. BARRA DE NAVEGACIÓN INFERIOR MÓVIL / TABLET (< 1024px)             -->
+  <!-- ===================================================================== -->
+  <nav class="lg:hidden h-11 shrink-0 bg-white dark:bg-[#111827] border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 text-xs font-semibold z-30">
+    <button data-mobtab="chart" class="mob-nav-btn flex items-center justify-center gap-1.5 text-sky-600 dark:text-sky-400 border-t-2 border-sky-500 bg-sky-500/5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+      <span>Monitor y Curva</span>
+    </button>
+    <button data-mobtab="pump" class="mob-nav-btn flex items-center justify-center gap-1.5 text-slate-500 dark:text-slate-400">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+      <span>Bomba y Pasos</span>
+    </button>
+    <button data-mobtab="patient" class="mob-nav-btn flex items-center justify-center gap-1.5 text-slate-500 dark:text-slate-400">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      <span>Paciente y PK</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL COMPACTO DE PARÁMETROS PK Y NOTAS CLÍNICAS                      -->
+  <!-- ===================================================================== -->
+  <div id="pkModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+        <div>
+          <h3 id="modalPkTitle" class="text-sm font-bold text-slate-800 dark:text-white">Parámetros Compartimentales PK/PD</h3>
+          <p class="text-[11px] text-slate-500">Modelo de 3 compartimentos mamilares + sitio efecto (Ce)</p>
+        </div>
+        <button id="btnClosePKModal" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+
+      <div id="modalPkGrid" class="grid grid-cols-3 gap-2 text-xs font-mono">
+        <!-- Parámetros dinámicos -->
+      </div>
+
+      <div class="bg-slate-50 dark:bg-[#0b111e] rounded-xl p-2.5 border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs">
+        <p id="modalPkNotes" class="text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+        <p id="modalPkRange" class="text-sky-700 dark:text-sky-300 font-medium"></p>
+      </div>
+
+      <div class="text-[10px] text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg p-2">
+        <strong>Aviso:</strong> Simulador educativo de farmacocinética intravenosa. No apto para uso clínico asistencial real.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * MOTOR FARMACOCINÉTICO MULTICANAL (PROPOFOL, REMIFENTANILO, DEXMEDETOMIDINA)
+     * ============================================================================
+     */
+    const DRUGS = {
+      propofol: {
+        id: 'propofol',
+        name: 'Propofol',
+        shortName: 'Prop',
+        color: '#0ea5e9', // Sky 500
+        colorLight: 'rgba(14, 165, 233, 0.16)',
+        concUnit: 'mcg/ml',
+        doseUnit: 'mg',
+        bolusUnit: 'mg',
+        defaultWake: 1.2,
+        maxRateMlH: 1200,
+        concentrations: [
+          { label: '10 mg/ml (1%)', value: 10 },
+          { label: '20 mg/ml (2%)', value: 20 }
+        ],
+        models: [
+          { id: 'schnider', name: 'Schnider (1998)' },
+          { id: 'marsh', name: 'Marsh (1991)' },
+          { id: 'eleveld_prop', name: 'Eleveld (2018)' }
+        ],
+        rangeText: 'Sedación: 1.0–2.0 mcg/ml · Anestesia general (con opiáceo): 2.5–6.0 mcg/ml · Despertar: ~1.2 mcg/ml.'
+      },
+      remifentanil: {
+        id: 'remifentanil',
+        name: 'Remifentanilo',
+        shortName: 'Remi',
+        color: '#f43f5e', // Rose 500
+        colorLight: 'rgba(244, 63, 94, 0.16)',
+        concUnit: 'ng/ml',
+        doseUnit: 'mcg',
+        bolusUnit: 'mcg',
+        defaultWake: 1.5,
+        maxRateMlH: 1200,
+        concentrations: [
+          { label: '50 mcg/ml', value: 50 },
+          { label: '20 mcg/ml', value: 20 }
+        ],
+        models: [
+          { id: 'minto', name: 'Minto (1997)' },
+          { id: 'eleveld_remi', name: 'Eleveld (2017)' }
+        ],
+        rangeText: 'Analgesia leve: 1.0–2.5 ng/ml · Intubación / cirugía mayor: 4.0–8.0 ng/ml · Ventilación espontánea: <1.5 ng/ml.'
+      },
+      dexmedetomidine: {
+        id: 'dexmedetomidine',
+        name: 'Dexmedetomidina',
+        shortName: 'Dex',
+        color: '#10b981', // Emerald 500
+        colorLight: 'rgba(16, 185, 129, 0.16)',
+        concUnit: 'ng/ml',
+        doseUnit: 'mcg',
+        bolusUnit: 'mcg',
+        defaultWake: 0.3,
+        maxRateMlH: 600,
+        concentrations: [
+          { label: '4 mcg/ml', value: 4 },
+          { label: '8 mcg/ml', value: 8 }
+        ],
+        models: [
+          { id: 'hannivoort', name: 'Hannivoort (2015)' }
+        ],
+        rangeText: 'Sedación cooperativa: 0.3–0.8 ng/ml · Sedación profunda / coadyuvante: 0.8–1.5 ng/ml (equilibrio lento ~10–15 min).'
+      }
+    };
+
+    // Estado central de la aplicación
+    const state = {
+      patient: { age: 45, sex: 'M', weight: 75, height: 175, bmi: 24.49, lbm: 58.4, ibm: 70.5 },
+      activeDrug: 'propofol',
+      durationMin: 120,
+      currentTimeMin: 0,
+      isPlaying: false,
+      speed: 60,
+      showAllDrugs: true,
+      hoverIndex: null,
+      mobileTab: 'chart',
+      channels: {
+        propofol: {
+          enabled: true,
+          model: 'schnider',
+          concentration: 10,
+          withOpioid: true,
+          wakeThreshold: 1.2,
+          pk: null,
+          simData: [],
+          events: [
+            { id: 101, time: 0, mode: 'TCI_Ce', val: 4.0, bolus: 0 },
+            { id: 102, time: 15, mode: 'TCI_Ce', val: 3.0, bolus: 0 },
+            { id: 103, time: 80, mode: 'TCI_Ce', val: 0.0, bolus: 0 }
+          ]
+        },
+        remifentanil: {
+          enabled: true,
+          model: 'minto',
+          concentration: 50,
+          withOpioid: true,
+          wakeThreshold: 1.5,
+          pk: null,
+          simData: [],
+          events: [
+            { id: 201, time: 0, mode: 'TCI_Ce', val: 5.0, bolus: 0 },
+            { id: 202, time: 15, mode: 'TCI_Ce', val: 3.5, bolus: 0 },
+            { id: 203, time: 80, mode: 'TCI_Ce', val: 0.0, bolus: 0 }
+          ]
+        },
+        dexmedetomidine: {
+          enabled: false,
+          model: 'hannivoort',
+          concentration: 4,
+          withOpioid: true,
+          wakeThreshold: 0.3,
+          pk: null,
+          simData: [],
+          events: [
+            { id: 301, time: 0, mode: 'TCI_Ce', val: 0.6, bolus: 0 },
+            { id: 302, time: 60, mode: 'TCI_Ce', val: 0.0, bolus: 0 }
+          ]
+        }
+      }
+    };
+
+    /**
+     * Cálculos antropométricos: IMC, LBM (James) e IBM (Devine)
+     */
+    function calcAnthropometrics(age, sex, weight, height) {
+      const hM = height / 100;
+      const bmi = weight / (hM * hM);
+      let lbm = sex === 'M'
+        ? 1.10 * weight - 128 * Math.pow(weight / height, 2)
+        : 1.07 * weight - 148 * Math.pow(weight / height, 2);
+      const fallbackLbm = sex === 'M' ? 1.10 * weight * 0.85 : 1.07 * weight * 0.80;
+      if (lbm < 20 || isNaN(lbm)) lbm = Math.max(20, fallbackLbm);
+
+      const hInches = height / 2.54;
+      const ibm = (sex === 'M' ? 50.0 : 45.5) + 2.3 * Math.max(0, hInches - 60);
+      return { bmi, lbm, ibm };
+    }
+
+    /**
+     * Cálculo exacto de parámetros de 3 compartimentos + ke0 por modelo
+     */
+    function computePKForChannel(drugId) {
+      const ch = state.channels[drugId];
+      const { age, sex, weight, height, bmi, lbm } = state.patient;
+      const model = ch.model;
+      let V1, V2, V3, Cl1, Cl2, Cl3, ke0, notes = '';
+
+      if (model === 'schnider') {
+        V1 = 4.27;
+        V2 = 18.9 - 0.391 * (age - 53);
+        V3 = 238.0;
+        Cl1 = 1.89 + 0.0456 * (weight - 77) - 0.0681 * (lbm - 59) + 0.0264 * (height - 177);
+        Cl2 = 1.29 - 0.024 * (age - 53);
+        Cl3 = 0.836;
+        ke0 = 0.456;
+        notes = 'Schnider (1998): V1 fijo (4.27 L); V2 y Cl2 decrecen con la edad; Cl1 ajusta por peso, talla y LBM (James). Equilibrio rápido (ke0 = 0.456 min⁻¹).';
+      } else if (model === 'marsh') {
+        V1 = 0.228 * weight;
+        V2 = 0.463 * weight;
+        V3 = 2.893 * weight;
+        Cl1 = 0.119 * V1;
+        Cl2 = 0.112 * V1;
+        Cl3 = 0.0419 * V1;
+        ke0 = 0.26;
+        notes = 'Marsh (1991): Volúmenes y aclaramientos escalan linealmente con el peso total. Genera bolos de carga mayores que Schnider en pacientes con sobrepeso.';
+      } else if (model === 'eleveld_prop') {
+        const fAgeing = (x) => Math.exp(x * (age - 35));
+        const fSig = (x, E50, g) => Math.pow(x, g) / (Math.pow(x, g) + Math.pow(E50, g));
+        const ffm = sex === 'M'
+          ? (0.88 + 0.12 / (1 + Math.pow(age / 13.4, -12.7))) * ((9270 * weight) / (6680 + 216 * bmi))
+          : (1.11 - 0.11 / (1 + Math.pow(age / 7.1, -1.1))) * ((9270 * weight) / (8780 + 244 * bmi));
+        V1 = 6.28 * (fSig(weight, 33.6, 1) / fSig(70, 33.6, 1));
+        V2 = 25.5 * (weight / 70) * fAgeing(-0.0156);
+        V3 = 273.0 * (ffm / 54.47) * (ch.withOpioid ? Math.exp(-0.0138 * age) : 1);
+        Cl1 = (ch.withOpioid ? 1.79 : 2.10) * Math.pow(weight / 70, 0.75) * (fSig(age * 52 + 40, 68.3, 1) / fSig(35 * 52 + 40, 68.3, 1));
+        Cl2 = 1.75 * Math.pow(V2 / 25.5, 0.75) * (1 + 1.3 * (1 - fSig(age * 52 + 40, 68.3, 1)));
+        Cl3 = 1.11 * Math.pow(V3 / 273.0, 0.75);
+        ke0 = 0.146 * Math.pow(weight / 70, -0.25);
+        notes = 'Eleveld (2018): Modelo alométrico universal validado en amplio espectro de edad y peso. Ajusta el aclaramiento según presencia de opiáceos.';
+      } else if (model === 'minto') {
+        V1 = Math.max(1.5, 5.1 - 0.0201 * (age - 40) + 0.072 * (lbm - 55));
+        V2 = Math.max(2.0, 9.82 - 0.0811 * (age - 40) + 0.108 * (lbm - 55));
+        V3 = 5.42;
+        Cl1 = Math.max(0.5, 2.6 - 0.0162 * (age - 40) + 0.0191 * (lbm - 55));
+        Cl2 = Math.max(0.2, 2.05 - 0.0301 * (age - 40));
+        Cl3 = Math.max(0.01, 0.076 - 0.00113 * (age - 40));
+        ke0 = Math.max(0.15, 0.595 - 0.007 * (age - 40));
+        notes = 'Minto (1997): Modelo de referencia para Remifentanilo basado en edad y LBM. CSHT ultracorta (~3–4 min) independiente de la duración de infusión.';
+      } else if (model === 'eleveld_remi') {
+        const ffm = sex === 'M'
+          ? (0.88 + 0.12 / (1 + Math.pow(age / 13.4, -12.7))) * ((9270 * weight) / (6680 + 216 * bmi))
+          : (1.11 - 0.11 / (1 + Math.pow(age / 7.1, -1.1))) * ((9270 * weight) / (8780 + 244 * bmi));
+        const size = ffm / 54.47;
+        const fAge = Math.exp(-0.0055 * (age - 35));
+        V1 = 5.81 * size * fAge;
+        V2 = 8.82 * size * Math.exp(-0.00327 * (age - 35));
+        V3 = 5.03 * size * Math.exp(-0.0315 * (age - 35));
+        Cl1 = 2.58 * Math.pow(size, 0.75) * fAge;
+        Cl2 = 1.72 * Math.pow(V2 / 8.82, 0.75) * fAge;
+        Cl3 = 0.124 * Math.pow(V3 / 5.03, 0.75) * fAge;
+        ke0 = 1.09 * Math.pow(weight / 70, -0.25);
+        notes = 'Eleveld (2017) Remifentanilo: Escalado alométrico con masa libre de grasa (FFM) y edad.';
+      } else if (model === 'hannivoort') {
+        V1 = 1.78 * (weight / 70);
+        V2 = 30.3 * (weight / 70);
+        V3 = 52.0 * (weight / 70);
+        Cl1 = 0.686 * Math.pow(weight / 70, 0.75);
+        Cl2 = 2.98 * Math.pow(weight / 70, 0.75);
+        Cl3 = 0.602 * Math.pow(weight / 70, 0.75);
+        ke0 = 0.082;
+        notes = 'Hannivoort (2015): Modelo alométrico para Dexmedetomidina. V1 reducido (1.78 L) y ke0 lenta (0.082 min⁻¹), por lo que el pico de efecto tarda ~10–15 min.';
+      }
+
+      const k10 = Cl1 / V1;
+      const k12 = Cl2 / V1;
+      const k13 = Cl3 / V1;
+      const k21 = Cl2 / V2;
+      const k31 = Cl3 / V3;
+      const tHalfKe0 = Math.log(2) / ke0;
+
+      return { V1, V2, V3, Cl1, Cl2, Cl3, k10, k12, k13, k21, k31, ke0, tHalfKe0, notes };
+    }
+
+    /**
+     * Integración RK4 de 3 compartimentos + sitio efecto (paso interno 1 segundo)
+     */
+    function stepPK(vec, ratePerMin, dt, pk) {
+      const { V1, k10, k12, k13, k21, k31, ke0 } = pk;
+      const subSteps = Math.max(1, Math.round(dt * 60));
+      const h = dt / subSteps;
+      let [a1, a2, a3, ce] = vec;
+
+      for (let i = 0; i < subSteps; i++) {
+        const f = (y1, y2, y3, yce) => {
+          const cp = y1 / V1;
+          return [
+            ratePerMin - (k10 + k12 + k13) * y1 + k21 * y2 + k31 * y3,
+            k12 * y1 - k21 * y2,
+            k13 * y1 - k31 * y3,
+            ke0 * (cp - yce)
+          ];
+        };
+        const [k1_1, k1_2, k1_3, k1_e] = f(a1, a2, a3, ce);
+        const [k2_1, k2_2, k2_3, k2_e] = f(a1 + 0.5*h*k1_1, a2 + 0.5*h*k1_2, a3 + 0.5*h*k1_3, ce + 0.5*h*k1_e);
+        const [k3_1, k3_2, k3_3, k3_e] = f(a1 + 0.5*h*k2_1, a2 + 0.5*h*k2_2, a3 + 0.5*h*k2_3, ce + 0.5*h*k2_e);
+        const [k4_1, k4_2, k4_3, k4_e] = f(a1 + h*k3_1, a2 + h*k3_2, a3 + h*k3_3, ce + h*k3_e);
+
+        a1 += (h / 6) * (k1_1 + 2*k2_1 + 2*k3_1 + k4_1);
+        a2 += (h / 6) * (k1_2 + 2*k2_2 + 2*k3_2 + k4_2);
+        a3 += (h / 6) * (k1_3 + 2*k2_3 + 2*k3_3 + k4_3);
+        ce += (h / 6) * (k1_e + 2*k2_e + 2*k3_e + k4_e);
+      }
+      return [Math.max(0, a1), Math.max(0, a2), Math.max(0, a3), Math.max(0, ce)];
+    }
+
+    function predictPeakCeZero(vec, pk) {
+      let sim = [...vec];
+      let maxCe = sim[3];
+      const dt = 1 / 6;
+      for (let t = 0; t < 25; t += dt) {
+        sim = stepPK(sim, 0, dt, pk);
+        if (sim[3] > maxCe) maxCe = sim[3];
+        else if (t > 0.5 && sim[3] < maxCe - 0.0001) break;
+      }
+      return maxCe;
+    }
+
+    function computeTCIRate(vec, targetType, targetVal, dtControl, pk, maxDosePerMin) {
+      if (targetVal <= 0) return 0;
+      if (targetType === 'Cp') {
+        if (vec[0] / pk.V1 >= targetVal) return 0;
+        const zeroNext = stepPK(vec, 0, dtControl, pk);
+        const cpZero = zeroNext[0] / pk.V1;
+        if (cpZero >= targetVal) return 0;
+        const unitNext = stepPK(vec, 1.0, dtControl, pk);
+        const dCp = (unitNext[0] - zeroNext[0]) / pk.V1;
+        return Math.min(maxDosePerMin, Math.max(0, (targetVal - cpZero) / Math.max(1e-9, dCp)));
+      } else {
+        if (predictPeakCeZero(vec, pk) >= targetVal - 0.001) return 0;
+        let low = 0, high = maxDosePerMin;
+        for (let i = 0; i < 16; i++) {
+          const mid = 0.5 * (low + high);
+          const next = stepPK(vec, mid, dtControl, pk);
+          if (predictPeakCeZero(next, pk) < targetVal) low = mid;
+          else high = mid;
+        }
+        return 0.5 * (low + high);
+      }
+    }
+
+    function manualRateToDosePerMin(drugId, mode, val) {
+      const w = state.patient.weight;
+      const conc = state.channels[drugId].concentration;
+      const isProp = drugId === 'propofol';
+      if (mode === 'MAN_mg_kg_h') {
+        const mgMin = (val * w) / 60;
+        return isProp ? mgMin : mgMin * 1000;
+      } else if (mode === 'MAN_mcg_kg_min') {
+        const mcgMin = val * w;
+        return isProp ? mcgMin / 1000 : mcgMin;
+      } else if (mode === 'MAN_ml_h') {
+        return (val / 60) * conc;
+      }
+      return 0;
+    }
+
+    function computeDecrementMetrics(vec, pk, wakeThreshold) {
+      const currentCp = vec[0] / pk.V1;
+      const currentCe = vec[3];
+      let sim = [...vec];
+      let wakeMin = 0, wakeDone = currentCe <= wakeThreshold && currentCp <= wakeThreshold;
+      let cshtMin = 0, cshtDone = currentCp <= 0.001;
+      const halfCp = currentCp * 0.5;
+      const dt = 0.25, maxSearch = 360;
+
+      for (let t = dt; t <= maxSearch; t += dt) {
+        sim = stepPK(sim, 0, dt, pk);
+        const cp = sim[0] / pk.V1;
+        const ce = sim[3];
+        if (!cshtDone && cp <= halfCp) { cshtMin = t; cshtDone = true; }
+        if (!wakeDone && ce <= wakeThreshold) { wakeMin = t; wakeDone = true; }
+        if (wakeDone && cshtDone) break;
+      }
+      return {
+        wakeMin: wakeDone ? wakeMin : maxSearch,
+        wakeCapped: !wakeDone,
+        cshtMin: currentCp > 0.01 ? (cshtDone ? cshtMin : maxSearch) : 0
+      };
+    }
+
+    /**
+     * Simula un canal farmacológico completo de t=0 a durationMin
+     */
+    function simulateChannel(drugId) {
+      const ch = state.channels[drugId];
+      const cfg = DRUGS[drugId];
+      ch.pk = computePKForChannel(drugId);
+      const pk = ch.pk;
+
+      const dtControl = 1 / 6; // 10 segundos
+      const totalSteps = Math.round(state.durationMin / dtControl);
+      const maxDosePerMin = (cfg.maxRateMlH / 60) * ch.concentration;
+      const sorted = [...ch.events].sort((a, b) => a.time - b.time);
+
+      let vec = [0, 0, 0, 0];
+      let totalDose = 0;
+      let activeEv = null;
+      let evIdx = 0;
+      const data = [];
+
+      for (let s = 0; s <= totalSteps; s++) {
+        const t = +(s * dtControl).toFixed(4);
+        if (ch.enabled) {
+          while (evIdx < sorted.length && sorted[evIdx].time <= t + 1e-6) {
+            activeEv = sorted[evIdx];
+            if (activeEv.mode.startsWith('MAN_') && activeEv.bolus > 0) {
+              vec[0] += activeEv.bolus;
+              totalDose += activeEv.bolus;
+            }
+            evIdx++;
+          }
+        }
+
+        let rateDosePerMin = 0;
+        let targetType = null;
+        let targetVal = null;
+
+        if (ch.enabled && activeEv) {
+          if (activeEv.mode === 'TCI_Ce') {
+            targetType = 'Ce';
+            targetVal = activeEv.val;
+            rateDosePerMin = computeTCIRate(vec, 'Ce', targetVal, dtControl, pk, maxDosePerMin);
+          } else if (activeEv.mode === 'TCI_Cp') {
+            targetType = 'Cp';
+            targetVal = activeEv.val;
+            rateDosePerMin = computeTCIRate(vec, 'Cp', targetVal, dtControl, pk, maxDosePerMin);
+          } else {
+            rateDosePerMin = manualRateToDosePerMin(drugId, activeEv.mode, activeEv.val);
+          }
+        }
+
+        const cp = vec[0] / pk.V1;
+        const ce = vec[3];
+        const rateMlH = (rateDosePerMin / ch.concentration) * 60;
+
+        data.push({
+          time: t, cp, ce, rateDosePerMin, rateMlH,
+          totalDose, totalVol: totalDose / ch.concentration,
+          targetType, targetVal, stateVec: [...vec]
+        });
+
+        if (s < totalSteps) {
+          vec = stepPK(vec, rateDosePerMin, dtControl, pk);
+          totalDose += rateDosePerMin * dtControl;
+        }
+      }
+      ch.simData = data;
+    }
+
+    function simulateAll() {
+      Object.keys(DRUGS).forEach(id => simulateChannel(id));
+    }
+
+    /**
+     * ============================================================================
+     * ACTUALIZACIÓN DE INTERFAZ Y SINCRONIZACIÓN DE CONTROLES
+     * ============================================================================
+     */
+    function syncPatientInputs(source) {
+      let age, sex, weight, height;
+      if (source === 'mob') {
+        age = parseFloat(document.getElementById('mobAge').value) || 45;
+        sex = document.getElementById('mobSex').value;
+        weight = parseFloat(document.getElementById('mobWeight').value) || 75;
+        height = parseFloat(document.getElementById('mobHeight').value) || 175;
+        document.getElementById('topAge').value = age;
+        document.getElementById('topSex').value = sex;
+        document.getElementById('topWeight').value = weight;
+        document.getElementById('topHeight').value = height;
+      } else {
+        age = parseFloat(document.getElementById('topAge').value) || 45;
+        sex = document.getElementById('topSex').value;
+        weight = parseFloat(document.getElementById('topWeight').value) || 75;
+        height = parseFloat(document.getElementById('topHeight').value) || 175;
+        document.getElementById('mobAge').value = age;
+        document.getElementById('mobSex').value = sex;
+        document.getElementById('mobWeight').value = weight;
+        document.getElementById('mobHeight').value = height;
+      }
+
+      const { bmi, lbm, ibm } = calcAnthropometrics(age, sex, weight, height);
+      state.patient = { age, sex, weight, height, bmi, lbm, ibm };
+
+      document.getElementById('chipBMI').textContent = `IMC ${bmi.toFixed(1)}`;
+      document.getElementById('chipLBM').textContent = `LBM ${lbm.toFixed(1)}`;
+      document.getElementById('chipIBM').textContent = `IBM ${ibm.toFixed(1)}`;
+
+      document.getElementById('mobBMI').textContent = bmi.toFixed(1);
+      document.getElementById('mobLBM').textContent = `${lbm.toFixed(1)} kg`;
+      document.getElementById('mobIBM').textContent = `${ibm.toFixed(1)} kg`;
+    }
+
+    function updateChannelUI() {
+      const id = state.activeDrug;
+      const cfg = DRUGS[id];
+      const ch = state.channels[id];
+
+      // Estilo de pestañas de fármacos
+      document.querySelectorAll('.drug-tab').forEach(btn => {
+        const dId = btn.dataset.drug;
+        const isSelected = dId === id;
+        const colors = {
+          propofol: isSelected ? 'border-2 border-sky-500 bg-sky-500/10' : 'border border-slate-200 dark:border-slate-800',
+          remifentanil: isSelected ? 'border-2 border-rose-500 bg-rose-500/10' : 'border border-slate-200 dark:border-slate-800',
+          dexmedetomidine: isSelected ? 'border-2 border-emerald-500 bg-emerald-500/10' : 'border border-slate-200 dark:border-slate-800'
+        };
+        btn.className = `drug-tab flex flex-col items-start p-2 rounded-lg ${colors[dId]} transition text-left relative`;
+      });
+
+      document.getElementById('activeDrugDot').style.backgroundColor = cfg.color;
+      document.getElementById('activeDrugTitle').textContent = `Canal: ${cfg.name}`;
+      document.getElementById('chkDrugActive').checked = ch.enabled;
+
+      // Modelos PK
+      const modelSel = document.getElementById('modelSelect');
+      modelSel.innerHTML = '';
+      cfg.models.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.name;
+        modelSel.appendChild(opt);
+      });
+      modelSel.value = ch.model;
+
+      // Concentraciones
+      const concSel = document.getElementById('concSelect');
+      concSel.innerHTML = '';
+      cfg.concentrations.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.value;
+        opt.textContent = c.label;
+        concSel.appendChild(opt);
+      });
+      concSel.value = ch.concentration;
+
+      // Fila Eleveld opiáceos
+      const opRow = document.getElementById('eleveldOpioidRow');
+      if (ch.model === 'eleveld_prop') {
+        opRow.classList.remove('hidden');
+        opRow.classList.add('flex');
+        document.getElementById('chkOpioid').checked = ch.withOpioid;
+      } else {
+        opRow.classList.add('hidden');
+        opRow.classList.remove('flex');
+      }
+
+      // Unidades KPI y umbral despertar
+      document.getElementById('kpiUnitCe').textContent = cfg.concUnit;
+      document.getElementById('kpiUnitCp').textContent = cfg.concUnit;
+      document.getElementById('kpiUnitDose').textContent = cfg.doseUnit;
+      document.getElementById('wakeThresholdInput').value = ch.wakeThreshold;
+
+      const modelObj = cfg.models.find(m => m.id === ch.model);
+      document.getElementById('chartHeaderTitle').textContent = `${cfg.name} (${modelObj ? modelObj.name : ''})`;
+
+      renderEventsTable();
+      updatePKModalContent();
+    }
+
+    function renderEventsTable() {
+      const id = state.activeDrug;
+      const cfg = DRUGS[id];
+      const ch = state.channels[id];
+      const container = document.getElementById('eventList');
+      const sorted = [...ch.events].sort((a, b) => a.time - b.time);
+
+      if (!sorted.length) {
+        container.innerHTML = `<div class="py-6 text-center text-[11px] text-slate-400">Sin pasos programados. Añade un objetivo CeT / CpT o tasa abajo.</div>`;
+        return;
+      }
+
+      const modeNames = {
+        'TCI_Ce': 'CeT',
+        'TCI_Cp': 'CpT',
+        'MAN_mg_kg_h': 'mg/kg/h',
+        'MAN_mcg_kg_min': 'mcg/kg/min',
+        'MAN_ml_h': 'ml/h'
+      };
+
+      container.innerHTML = sorted.map(ev => {
+        const isStop = ev.val === 0 && (!ev.bolus || ev.bolus === 0);
+        const unitStr = ev.mode.startsWith('TCI_') ? cfg.concUnit : '';
+        return `
+          <div class="grid grid-cols-12 gap-1 items-center px-2 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+            <div class="col-span-2 font-mono font-bold text-slate-700 dark:text-slate-200">${ev.time}m</div>
+            <div class="col-span-4">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${isStop ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">
+                ${isStop ? 'Parada (0)' : modeNames[ev.mode]}
+              </span>
+            </div>
+            <div class="col-span-3 font-mono font-semibold text-slate-800 dark:text-slate-100">
+              ${ev.val} <span class="text-[9px] text-slate-400">${unitStr}</span>
+            </div>
+            <div class="col-span-2 font-mono text-[11px] text-slate-500">
+              ${ev.bolus > 0 ? `+${ev.bolus}${cfg.bolusUnit}` : '—'}
+            </div>
+            <div class="col-span-1 text-right">
+              <button onclick="removeStep(${ev.id})" class="text-slate-400 hover:text-rose-500 font-bold px-1" title="Eliminar">×</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeStep(evId) {
+      const ch = state.channels[state.activeDrug];
+      ch.events = ch.events.filter(e => e.id !== evId);
+      recalcAndRender();
+    }
+
+    function updatePKModalContent() {
+      const id = state.activeDrug;
+      const cfg = DRUGS[id];
+      const ch = state.channels[id];
+      const pk = ch.pk;
+      if (!pk) return;
+      const modelObj = cfg.models.find(m => m.id === ch.model);
+      const title = `${cfg.name} — ${modelObj ? modelObj.name : ''}`;
+
+      const items = [
+        ['V1', `${pk.V1.toFixed(2)} L`],
+        ['V2', `${pk.V2.toFixed(1)} L`],
+        ['V3', `${pk.V3.toFixed(0)} L`],
+        ['Cl1', `${pk.Cl1.toFixed(2)} L/m`],
+        ['Cl2', `${pk.Cl2.toFixed(2)} L/m`],
+        ['Cl3', `${pk.Cl3.toFixed(2)} L/m`],
+        ['k10', `${pk.k10.toFixed(4)} /m`],
+        ['k12', `${pk.k12.toFixed(4)} /m`],
+        ['k13', `${pk.k13.toFixed(4)} /m`],
+        ['k21', `${pk.k21.toFixed(4)} /m`],
+        ['k31', `${pk.k31.toFixed(4)} /m`],
+        ['ke0', `${pk.ke0.toFixed(4)} /m`]
+      ];
+
+      const gridHtml = items.map(([k, v]) => `
+        <div class="bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1.5 flex justify-between">
+          <span class="text-slate-400">${k}:</span>
+          <span class="font-bold text-slate-800 dark:text-slate-100">${v}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('modalPkTitle').textContent = title;
+      document.getElementById('modalPkGrid').innerHTML = gridHtml;
+      document.getElementById('modalPkNotes').textContent = pk.notes;
+      document.getElementById('modalPkRange').textContent = cfg.rangeText;
+
+      document.getElementById('mobPkTitle').textContent = title;
+      document.getElementById('mobPkGrid').innerHTML = gridHtml;
+      document.getElementById('mobPkNotes').textContent = pk.notes;
+    }
+
+    /**
+     * Actualiza telemetría KPI y subtítulos de las pestañas de bomba
+     */
+    function updateTelemetry() {
+      const idx = Math.min(
+        Math.round(state.durationMin * 6),
+        Math.max(0, Math.round(state.currentTimeMin * 6))
+      );
+
+      // Reloj HH:MM:SS
+      const totalSec = Math.round(state.currentTimeMin * 60);
+      const hh = Math.floor(totalSec / 3600);
+      const mm = Math.floor((totalSec % 3600) / 60);
+      const ss = totalSec % 60;
+      document.getElementById('headerClock').textContent =
+        `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+
+      // Actualizar subtítulos de pestañas de los 3 canales
+      Object.keys(DRUGS).forEach(dId => {
+        const ch = state.channels[dId];
+        const cfg = DRUGS[dId];
+        const el = document.getElementById(`tabSub_${dId}`);
+        if (!ch.enabled || !ch.simData[idx]) {
+          el.textContent = 'Apagada';
+        } else {
+          el.textContent = `Ce: ${ch.simData[idx].ce.toFixed(2)} ${cfg.concUnit}`;
+        }
+      });
+
+      // Telemetría del canal activo
+      const id = state.activeDrug;
+      const cfg = DRUGS[id];
+      const ch = state.channels[id];
+      const pt = ch.simData[idx];
+      if (!pt) return;
+
+      const ceEl = document.getElementById('kpiCe');
+      ceEl.textContent = pt.ce.toFixed(2);
+      ceEl.style.color = cfg.color;
+
+      document.getElementById('kpiCp').textContent = pt.cp.toFixed(2);
+      document.getElementById('kpiTargetCe').textContent = pt.targetType === 'Ce' ? `CeT: ${pt.targetVal.toFixed(2)}` : 'CeT: —';
+      document.getElementById('kpiTargetCp').textContent = pt.targetType === 'Cp' ? `CpT: ${pt.targetVal.toFixed(2)}` : 'CpT: —';
+
+      document.getElementById('kpiRateMl').textContent = pt.rateMlH.toFixed(1);
+      const w = state.patient.weight;
+      if (id === 'propofol') {
+        document.getElementById('kpiRateWeight').textContent = `${((pt.rateDosePerMin * 60) / w).toFixed(2)} mg/kg/h`;
+      } else {
+        document.getElementById('kpiRateWeight').textContent = `${(pt.rateDosePerMin / w).toFixed(3)} mcg/kg/m`;
+      }
+
+      document.getElementById('kpiTotalDose').textContent = pt.totalDose.toFixed(1);
+      document.getElementById('kpiTotalVol').textContent = `${pt.totalVol.toFixed(1)} ml`;
+
+      const dec = computeDecrementMetrics(pt.stateVec, ch.pk, ch.wakeThreshold);
+      document.getElementById('kpiWakeTime').innerHTML = `${dec.wakeCapped ? '>' : ''}${dec.wakeMin.toFixed(1)} <span class="text-xs font-normal">m</span>`;
+      document.getElementById('kpiCSHT').innerHTML = dec.cshtMin > 0 ? `${dec.cshtMin.toFixed(1)} <span class="text-xs font-normal">m</span>` : `— <span class="text-xs font-normal">m</span>`;
+    }
+
+    /**
+     * ============================================================================
+     * RENDERIZADO DUAL-PANE EN CANVAS (CONCENTRACIONES ARRIBA + INFUSIÓN ABAJO)
+     * ============================================================================
+     */
+    function drawChart() {
+      const canvas = document.getElementById('simCanvas');
+      const wrapper = document.getElementById('chartWrapper');
+      if (!canvas || !wrapper) return;
+
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const isDark = document.documentElement.classList.contains('dark');
+
+      // Distribución vertical estilo SimTIVA: 72% superior concentraciones, 22% inferior tasa ml/h
+      const pad = { top: 16, right: 16, bottom: 24, left: 44 };
+      const plotW = Math.max(40, W - pad.left - pad.right);
+      const totalPlotH = Math.max(60, H - pad.top - pad.bottom);
+      const gapPane = 12;
+      const concH = Math.floor((totalPlotH - gapPane) * 0.74);
+      const rateH = Math.max(28, totalPlotH - gapPane - concH);
+      const rateTop = pad.top + concH + gapPane;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const activeId = state.activeDrug;
+      const activeCh = state.channels[activeId];
+      const activeCfg = DRUGS[activeId];
+
+      // Determinar qué canales se dibujan
+      const drugsToDraw = state.showAllDrugs
+        ? Object.keys(DRUGS).filter(id => state.channels[id].enabled)
+        : [activeId];
+      if (!drugsToDraw.includes(activeId)) drugsToDraw.push(activeId);
+
+      // Escala máxima del eje Y de concentración (basada en fármaco activo o máximo visible)
+      let maxConc = Math.max(activeCh.wakeThreshold * 1.6, 2.0);
+      let maxRate = 100;
+
+      drugsToDraw.forEach(dId => {
+        const ch = state.channels[dId];
+        ch.simData.forEach(d => {
+          // Para el fármaco activo usamos escala directa; para secundarios escalamos si son del mismo orden o normalizamos
+          if (dId === activeId) {
+            if (d.cp > maxConc) maxConc = d.cp;
+            if (d.ce > maxConc) maxConc = d.ce;
+            if (d.targetVal && d.targetVal > maxConc) maxConc = d.targetVal;
+          }
+          if (d.rateMlH > maxRate) maxRate = d.rateMlH;
+        });
+      });
+
+      maxConc = Math.ceil(maxConc * 1.15 * 2) / 2;
+      maxRate = Math.ceil((maxRate * 1.15) / 50) * 50;
+
+      const xScale = (t) => pad.left + (t / state.durationMin) * plotW;
+      const yConc = (c) => pad.top + concH - (c / maxConc) * concH;
+      const yRate = (r) => rateTop + rateH - (r / maxRate) * rateH;
+
+      // Cuadrícula Panel Superior (Concentración)
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const yTicks = 4;
+      for (let i = 0; i <= yTicks; i++) {
+        const val = (maxConc / yTicks) * i;
+        const y = yConc(val);
+        ctx.strokeStyle = isDark ? 'rgba(51, 65, 85, 0.35)' : 'rgba(203, 213, 225, 0.75)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.fillText(val.toFixed(1), pad.left - 6, y);
+      }
+
+      // Cuadrícula Panel Inferior (Velocidad Infusión ml/h)
+      ctx.strokeStyle = isDark ? 'rgba(51, 65, 85, 0.45)' : 'rgba(203, 213, 225, 0.9)';
+      ctx.strokeRect(pad.left, rateTop, plotW, rateH);
+      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+      ctx.fillText(`${maxRate}`, pad.left - 6, rateTop + 6);
+      ctx.fillText(`0`, pad.left - 6, rateTop + rateH - 4);
+
+      // Etiqueta vertical del subpanel ml/h
+      ctx.save();
+      ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+      ctx.font = '600 9px "Inter", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Tasa Infusión (ml/h)', pad.left + 6, rateTop + 9);
+      ctx.restore();
+
+      // Líneas verticales de tiempo (Eje X)
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const stepMin = state.durationMin <= 60 ? 10 : (state.durationMin <= 120 ? 15 : 30);
+      for (let t = 0; t <= state.durationMin; t += stepMin) {
+        const x = xScale(t);
+        ctx.strokeStyle = isDark ? 'rgba(51, 65, 85, 0.25)' : 'rgba(203, 213, 225, 0.5)';
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, rateTop + rateH);
+        ctx.stroke();
+
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.fillText(`${t}m`, x, rateTop + rateH + 5);
+      }
+
+      // Umbral de despertar del fármaco activo
+      if (activeCh.wakeThreshold <= maxConc) {
+        const yW = yConc(activeCh.wakeThreshold);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = isDark ? 'rgba(192, 132, 252, 0.65)' : 'rgba(147, 51, 234, 0.6)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yW);
+        ctx.lineTo(pad.left + plotW, yW);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Dibujar curvas de cada canal habilitado
+      drugsToDraw.forEach(dId => {
+        const ch = state.channels[dId];
+        const cfg = DRUGS[dId];
+        const isPrimary = dId === activeId;
+        if (!ch.simData.length) return;
+
+        // Subpanel inferior: Área + línea de tasa de infusión (ml/h)
+        ctx.beginPath();
+        ctx.moveTo(xScale(0), rateTop + rateH);
+        ch.simData.forEach(d => ctx.lineTo(xScale(d.time), yRate(d.rateMlH)));
+        ctx.lineTo(xScale(state.durationMin), rateTop + rateH);
+        ctx.closePath();
+        ctx.fillStyle = isPrimary ? cfg.colorLight : 'rgba(148, 163, 184, 0.08)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ch.simData.forEach((d, i) => {
+          const x = xScale(d.time);
+          const y = yRate(d.rateMlH);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = cfg.color;
+        ctx.globalAlpha = isPrimary ? 0.9 : 0.45;
+        ctx.lineWidth = isPrimary ? 1.5 : 1;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Panel superior: Curva Cp (discontinua)
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ch.simData.forEach((d, i) => {
+          const x = xScale(d.time);
+          const y = yConc(Math.min(maxConc, d.cp));
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = cfg.color;
+        ctx.globalAlpha = isPrimary ? 0.65 : 0.3;
+        ctx.lineWidth = isPrimary ? 1.6 : 1;
+        ctx.stroke();
+        ctx.restore();
+
+        // Panel superior: Curva Ce (sólida gruesa)
+        ctx.beginPath();
+        ch.simData.forEach((d, i) => {
+          const x = xScale(d.time);
+          const y = yConc(Math.min(maxConc, d.ce));
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = cfg.color;
+        ctx.globalAlpha = isPrimary ? 1.0 : 0.5;
+        ctx.lineWidth = isPrimary ? 2.8 : 1.6;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Línea escalonada de Concentración Diana (CeT / CpT) para el canal activo
+        if (isPrimary) {
+          ctx.save();
+          ctx.setLineDash([2, 3]);
+          ctx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.85)' : 'rgba(217, 119, 6, 0.85)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          let started = false;
+          ch.simData.forEach((d) => {
+            if (d.targetVal !== null) {
+              const x = xScale(d.time);
+              const y = yConc(Math.min(maxConc, d.targetVal));
+              if (!started) { ctx.moveTo(x, y); started = true; }
+              else { ctx.lineTo(x, y); }
+            } else {
+              started = false;
+            }
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      // Cursor temporal actual (línea vertical de reproducción)
+      const curX = xScale(state.currentTimeMin);
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(248, 250, 252, 0.7)' : 'rgba(15, 23, 42, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(curX, pad.top);
+      ctx.lineTo(curX, rateTop + rateH);
+      ctx.stroke();
+
+      // Puntos en el cursor actual
+      const curIdx = Math.min(Math.round(state.durationMin * 6), Math.max(0, Math.round(state.currentTimeMin * 6)));
+      if (activeCh.simData[curIdx]) {
+        const pt = activeCh.simData[curIdx];
+        ctx.fillStyle = activeCfg.color;
+        ctx.beginPath();
+        ctx.arc(curX, yConc(Math.min(maxConc, pt.ce)), 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Línea de inspección (Hover / Touch)
+      if (state.hoverIndex !== null && activeCh.simData[state.hoverIndex]) {
+        const hx = xScale(state.hoverIndex / 6);
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.75)' : 'rgba(2, 132, 199, 0.75)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hx, pad.top);
+        ctx.lineTo(hx, rateTop + rateH);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * FUNCIONES DE CONTROL DE SIMULACIÓN, PRESETS Y BUCLE DE ANIMACIÓN
+     * ============================================================================
+     */
+    function recalcAndRender() {
+      simulateAll();
+      updateChannelUI();
+      updateTelemetry();
+      drawChart();
+    }
+
+    function togglePlay(forceState) {
+      state.isPlaying = typeof forceState === 'boolean' ? forceState : !state.isPlaying;
+      document.getElementById('iconPlay').classList.toggle('hidden', state.isPlaying);
+      document.getElementById('iconPause').classList.toggle('hidden', !state.isPlaying);
+      document.getElementById('txtPlayPause').textContent = state.isPlaying ? 'Pausa' : 'Play';
+    }
+
+    function applyClinicalPreset(presetKey) {
+      if (presetKey === 'standard') {
+        state.durationMin = 120;
+        document.getElementById('simDuration').value = '120';
+        state.channels.propofol.enabled = true;
+        state.channels.propofol.events = [
+          { id: 1, time: 0, mode: 'TCI_Ce', val: 4.0, bolus: 0 },
+          { id: 2, time: 15, mode: 'TCI_Ce', val: 3.0, bolus: 0 },
+          { id: 3, time: 90, mode: 'TCI_Ce', val: 0.0, bolus: 0 }
+        ];
+        state.channels.remifentanil.enabled = true;
+        state.channels.remifentanil.events = [
+          { id: 4, time: 0, mode: 'TCI_Ce', val: 5.0, bolus: 0 },
+          { id: 5, time: 15, mode: 'TCI_Ce', val: 3.5, bolus: 0 },
+          { id: 6, time: 90, mode: 'TCI_Ce', val: 0.0, bolus: 0 }
+        ];
+        state.channels.dexmedetomidine.enabled = false;
+      } else if (presetKey === 'fast45') {
+        state.durationMin = 60;
+        document.getElementById('simDuration').value = '60';
+        state.channels.propofol.enabled = true;
+        state.channels.propofol.events = [
+          { id: 11, time: 0, mode: 'TCI_Ce', val: 3.5, bolus: 0 },
+          { id: 12, time: 10, mode: 'TCI_Ce', val: 3.2, bolus: 0 },
+          { id: 13, time: 45, mode: 'TCI_Ce', val: 0.0, bolus: 0 }
+        ];
+        state.channels.remifentanil.enabled = true;
+        state.channels.remifentanil.events = [
+          { id: 14, time: 0, mode: 'TCI_Ce', val: 4.5, bolus: 0 },
+          { id: 15, time: 10, mode: 'TCI_Ce', val: 4.0, bolus: 0 },
+          { id: 16, time: 45, mode: 'TCI_Ce', val: 0.0, bolus: 0 }
+        ];
+        state.channels.dexmedetomidine.enabled = false;
+      } else if (presetKey === 'sedation') {
+        state.durationMin = 120;
+        document.getElementById('simDuration').value = '120';
+        state.channels.propofol.enabled = true;
+        state.channels.propofol.events = [
+          { id: 21, time: 0, mode: 'TCI_Ce', val: 1.5, bolus: 0 },
+          { id: 22, time: 85, mode: 'TCI_Ce', val: 0.0, bolus: 0 }
+        ];
+        state.channels.remifentanil.enabled = false;
+        state.channels.dexmedetomidine.enabled = true;
+        state.channels.dexmedetomidine.events = [
+          { id: 23, time: 0, mode: 'TCI_Ce', val: 0.6, bolus: 0 },
+          { id: 24, time: 75, mode: 'TCI_Ce', val: 0.0, bolus: 0 }
+        ];
+      } else if (presetKey === 'wakeup') {
+        const t = Math.round(state.currentTimeMin);
+        Object.keys(DRUGS).forEach(dId => {
+          const ch = state.channels[dId];
+          if (ch.enabled) {
+            ch.events = ch.events.filter(e => e.time < t);
+            ch.events.push({ id: Date.now() + Math.random(), time: t, mode: 'TCI_Ce', val: 0, bolus: 0 });
+          }
+        });
+      }
+
+      document.querySelectorAll('.drug-enable-chk').forEach(chk => {
+        chk.checked = state.channels[chk.dataset.enable].enabled;
+      });
+      recalcAndRender();
+    }
+
+    let lastFrameTs = null;
+    function loop(ts) {
+      if (lastFrameTs !== null && state.isPlaying) {
+        const dtSec = (ts - lastFrameTs) / 1000;
+        state.currentTimeMin += (dtSec * state.speed) / 60;
+        if (state.currentTimeMin >= state.durationMin) {
+          state.currentTimeMin = state.durationMin;
+          togglePlay(false);
+        }
+        updateTelemetry();
+        drawChart();
+      }
+      lastFrameTs = ts;
+      requestAnimationFrame(loop);
+    }
+
+    /**
+     * ============================================================================
+     * INICIALIZACIÓN Y EVENTOS DEL DOM
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Tema claro / oscuro
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        drawChart();
+      });
+
+      // Entradas demográficas (Barra superior y pestaña móvil)
+      ['topSex', 'topAge', 'topWeight', 'topHeight'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          syncPatientInputs('top');
+          recalcAndRender();
+        });
+      });
+      ['mobSex', 'mobAge', 'mobWeight', 'mobHeight'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          syncPatientInputs('mob');
+          recalcAndRender();
+        });
+      });
+
+      // Selección de canal de bomba y encendido individual
+      document.querySelectorAll('.drug-tab').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          if (e.target.classList.contains('drug-enable-chk')) return;
+          state.activeDrug = btn.dataset.drug;
+          updateChannelUI();
+          updateTelemetry();
+          drawChart();
+        });
+      });
+
+      document.querySelectorAll('.drug-enable-chk').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+          const dId = e.target.dataset.enable;
+          state.channels[dId].enabled = e.target.checked;
+          if (dId === state.activeDrug) {
+            document.getElementById('chkDrugActive').checked = e.target.checked;
+          }
+          recalcAndRender();
+        });
+      });
+
+      document.getElementById('chkDrugActive').addEventListener('change', (e) => {
+        const dId = state.activeDrug;
+        state.channels[dId].enabled = e.target.checked;
+        const tabChk = document.querySelector(`.drug-enable-chk[data-enable="${dId}"]`);
+        if (tabChk) tabChk.checked = e.target.checked;
+        recalcAndRender();
+      });
+
+      // Cambio de modelo, dilución, opiáceos y umbral despertar
+      document.getElementById('modelSelect').addEventListener('change', (e) => {
+        state.channels[state.activeDrug].model = e.target.value;
+        recalcAndRender();
+      });
+
+      document.getElementById('concSelect').addEventListener('change', (e) => {
+        state.channels[state.activeDrug].concentration = parseFloat(e.target.value);
+        recalcAndRender();
+      });
+
+      document.getElementById('chkOpioid').addEventListener('change', (e) => {
+        state.channels[state.activeDrug].withOpioid = e.target.checked;
+        recalcAndRender();
+      });
+
+      document.getElementById('wakeThresholdInput').addEventListener('input', (e) => {
+        state.channels[state.activeDrug].wakeThreshold = Math.max(0.05, parseFloat(e.target.value) || 0.1);
+        updateTelemetry();
+        drawChart();
+      });
+
+      // Añadir paso de bomba
+      document.getElementById('btnAddStep').addEventListener('click', () => {
+        const ch = state.channels[state.activeDrug];
+        const time = Math.max(0, Math.min(state.durationMin, parseFloat(document.getElementById('newEvTime').value) || 0));
+        const mode = document.getElementById('newEvMode').value;
+        const val = Math.max(0, parseFloat(document.getElementById('newEvVal').value) || 0);
+        const bolus = mode.startsWith('MAN_') ? Math.max(0, parseFloat(document.getElementById('newEvBolus').value) || 0) : 0;
+
+        ch.events = ch.events.filter(e => Math.abs(e.time - time) > 0.01);
+        ch.events.push({ id: Date.now(), time, mode, val, bolus });
+        recalcAndRender();
+      });
+
+      document.getElementById('btnStopAtCurrent').addEventListener('click', () => {
+        const ch = state.channels[state.activeDrug];
+        const t = Math.round(state.currentTimeMin);
+        ch.events = ch.events.filter(e => Math.abs(e.time - t) > 0.01);
+        ch.events.push({ id: Date.now(), time: t, mode: 'TCI_Ce', val: 0, bolus: 0 });
+        recalcAndRender();
+      });
+
+      document.getElementById('btnClearEvents').addEventListener('click', () => {
+        state.channels[state.activeDrug].events = [];
+        recalcAndRender();
+      });
+
+      // Controles globales de tiempo
+      document.getElementById('btnPlayPause').addEventListener('click', () => togglePlay());
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.speed = parseInt(btn.dataset.speed, 10);
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            b.className = 'speed-btn px-1.5 py-0.5 rounded text-slate-500 hover:text-sky-600';
+          });
+          btn.className = 'speed-btn px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold';
+        });
+      });
+
+      document.getElementById('btnInstant').addEventListener('click', () => {
+        togglePlay(false);
+        state.currentTimeMin = state.durationMin;
+        updateTelemetry();
+        drawChart();
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        togglePlay(false);
+        state.currentTimeMin = 0;
+        updateTelemetry();
+        drawChart();
+      });
+
+      document.getElementById('simDuration').addEventListener('change', (e) => {
+        state.durationMin = parseInt(e.target.value, 10);
+        if (state.currentTimeMin > state.durationMin) state.currentTimeMin = state.durationMin;
+        recalcAndRender();
+      });
+
+      document.getElementById('chkShowAllDrugs').addEventListener('change', (e) => {
+        state.showAllDrugs = e.target.checked;
+        drawChart();
+      });
+
+      // Presets rápidos
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyClinicalPreset(btn.dataset.preset));
+      });
+
+      // Modal Parámetros PK
+      const pkModal = document.getElementById('pkModal');
+      ['btnOpenPKModal', 'btnOpenPKModal2', 'btnDisclaimer'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => pkModal.classList.remove('hidden'));
+      });
+      document.getElementById('btnClosePKModal').addEventListener('click', () => pkModal.classList.add('hidden'));
+      pkModal.addEventListener('click', (e) => { if (e.target === pkModal) pkModal.classList.add('hidden'); });
+
+      // Navegación por pestañas en móvil/tablet (< 1024px)
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.mobtab;
+          state.mobileTab = tab;
+
+          document.querySelectorAll('.mob-nav-btn').forEach(b => {
+            b.className = 'mob-nav-btn flex items-center justify-center gap-1.5 text-slate-500 dark:text-slate-400';
+          });
+          btn.className = 'mob-nav-btn flex items-center justify-center gap-1.5 text-sky-600 dark:text-sky-400 border-t-2 border-sky-500 bg-sky-500/5';
+
+          const pChart = document.getElementById('panelChart');
+          const pPump = document.getElementById('panelPump');
+          const pPat = document.getElementById('panelMobilePatient');
+
+          if (window.innerWidth < 1024) {
+            pChart.classList.toggle('hidden', tab !== 'chart');
+            pPump.classList.toggle('hidden', tab !== 'pump');
+            pPat.classList.toggle('hidden', tab !== 'patient');
+            if (tab === 'patient') pPat.classList.add('flex');
+            else pPat.classList.remove('flex');
+            if (tab === 'chart') setTimeout(drawChart, 10);
+          }
+        });
+      });
+
+      // Interacción táctil y de ratón sobre el lienzo gráfico
+      const chartWrapper = document.getElementById('chartWrapper');
+      const tooltip = document.getElementById('chartTooltip');
+
+      function inspectAtClientX(clientX, clientY) {
+        const rect = chartWrapper.getBoundingClientRect();
+        const padLeft = 44, padRight = 16;
+        const plotW = Math.max(40, rect.width - padLeft - padRight);
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left - padLeft) / plotW));
+        const t = ratio * state.durationMin;
+        const idx = Math.min(Math.round(state.durationMin * 6), Math.round(t * 6));
+        state.hoverIndex = idx;
+
+        document.getElementById('ttTime').textContent = `${(idx / 6).toFixed(1)} min`;
+        let html = '';
+        Object.keys(DRUGS).forEach(dId => {
+          const ch = state.channels[dId];
+          const cfg = DRUGS[dId];
+          if (ch.enabled && ch.simData[idx]) {
+            const pt = ch.simData[idx];
+            const targetBadge = pt.targetVal !== null
+              ? `<span class="text-amber-600 dark:text-amber-400 font-semibold">${pt.targetType === 'Ce' ? 'CeT' : 'CpT'}: ${pt.targetVal.toFixed(2)}</span> · `
+              : '';
+            html += `
+              <div class="flex items-center justify-between gap-2">
+                <span style="color:${cfg.color}" class="font-bold">${cfg.shortName}:</span>
+                <span>Ce <b>${pt.ce.toFixed(2)}</b> · Cp ${pt.cp.toFixed(2)} <span class="text-[9px] text-slate-400">${cfg.concUnit}</span></span>
+              </div>
+              <div class="text-[10px] text-slate-500 text-right mb-0.5">${targetBadge}Tasa: ${pt.rateMlH.toFixed(1)} ml/h</div>
+            `;
+          }
+        });
+        document.getElementById('ttBody').innerHTML = html || '<span class="text-slate-400">Canales apagados</span>';
+        tooltip.classList.remove('hidden');
+
+        let left = (clientX - rect.left) + 12;
+        if (left + 195 > rect.width) left = (clientX - rect.left) - 200;
+        let top = Math.max(8, Math.min(rect.height - 110, (clientY - rect.top) - 16));
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+        drawChart();
+      }
+
+      chartWrapper.addEventListener('mousemove', (e) => inspectAtClientX(e.clientX, e.clientY));
+      chartWrapper.addEventListener('touchmove', (e) => {
+        if (e.touches.length) inspectAtClientX(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      chartWrapper.addEventListener('click', (e) => {
+        const rect = chartWrapper.getBoundingClientRect();
+        const padLeft = 44, padRight = 16;
+        const plotW = Math.max(40, rect.width - padLeft - padRight);
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left - padLeft) / plotW));
+        state.currentTimeMin = +(ratio * state.durationMin).toFixed(1);
+        updateTelemetry();
+        drawChart();
+      });
+      chartWrapper.addEventListener('mouseleave', () => {
+        state.hoverIndex = null;
+        tooltip.classList.add('hidden');
+        drawChart();
+      });
+
+      // ResizeObserver para ajustar el Canvas instantáneamente al espacio disponible
+      const ro = new ResizeObserver(() => drawChart());
+      ro.observe(chartWrapper);
+
+      // Asegurar visibilidad correcta en móvil al iniciar
+      if (window.innerWidth < 1024) {
+        document.getElementById('panelPump').classList.add('hidden');
+      }
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024) {
+          document.getElementById('panelChart').classList.remove('hidden');
+          document.getElementById('panelPump').classList.remove('hidden');
+          document.getElementById('panelMobilePatient').classList.add('hidden');
+        } else {
+          document.querySelector(`.mob-nav-btn[data-mobtab="${state.mobileTab}"]`).click();
+        }
+      });
+
+      // Arranque inicial
+      syncPatientInputs('top');
+      recalcAndRender();
+      state.currentTimeMin = 25;
+      updateTelemetry();
+      drawChart();
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
