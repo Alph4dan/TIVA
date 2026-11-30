@@ -54,7 +54,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 font-sans antialiased h-[100dvh] w-screen overflow-hidden flex flex-col select-none">
+<body class="bg-slate-100 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-sans flex flex-col h-[100dvh] w-screen overflow-hidden select-none">
 
   <!-- ===================================================================== -->
   <!-- 1. BARRA SUPERIOR COMPACTA (44px) — DEMOGRAFÍA, RELOJ Y CONTROLES     -->
@@ -71,33 +71,28 @@
           <span class="hidden xl:inline-block text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold">Fresenius · Docente</span>
         </div>
       </div>
-      <button id="btnDisclaimer" class="hidden sm:flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10px] font-medium hover:bg-amber-500/20 transition" title="Solo uso docente y académico. No usar en pacientes reales.">
-        <svg class="w-3 h-3 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-        <span class="hidden xl:inline">Uso Educativo</span>
-      </button>
     </div>
 
-    <!-- Centro: Demografía Inline Editable (Desktop/Tablet) -->
-    <div class="hidden lg:flex items-center gap-1.5 bg-slate-50 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-xs">
-      <select id="topSex" class="bg-transparent font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer" title="Sexo biológico">
-        <option value="M">♂ Masc</option>
-        <option value="F">♀ Fem</option>
-      </select>
-      <span class="text-slate-300 dark:text-slate-700">|</span>
-      <label class="flex items-center gap-1 text-slate-500 dark:text-slate-400" title="Edad (años)">
+    <!-- Demografía Compacta en Línea (Desktop / Tablet) -->
+    <div class="hidden lg:flex items-center gap-1.5 bg-slate-100 dark:bg-[#0b111e] border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-xs">
+      <button id="btnSexTop" class="px-1.5 py-0.5 rounded font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 hover:bg-sky-500/25 transition" title="Cambiar Sexo">
+        ♂ H
+      </button>
+      <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
+      <label class="flex items-center gap-1 text-slate-500 dark:text-slate-400">
         <span>Edad</span>
         <input type="number" id="inAge" value="45" min="1" max="115" class="w-9 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
         <span class="text-[10px]">a</span>
       </label>
       <label class="flex items-center gap-1 text-slate-500 dark:text-slate-400">
         <span>Peso</span>
-        <input type="number" id="topWeight" value="75" min="5" max="250" step="0.5" class="w-12 bg-white dark:bg-[#162033] border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
-        <span>kg</span>
+        <input type="number" id="inWeight" value="75" min="3" max="250" step="0.5" class="w-11 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+        <span class="text-[10px]">kg</span>
       </label>
       <label class="flex items-center gap-1 text-slate-500 dark:text-slate-400">
         <span>Talla</span>
-        <input type="number" id="topHeight" value="175" min="50" max="230" class="w-12 bg-white dark:bg-[#162033] border border-slate-200 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
-        <span>cm</span>
+        <input type="number" id="inHeight" value="175" min="40" max="230" class="w-11 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-1 py-0.5 text-center font-mono font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500">
+        <span class="text-[10px]">cm</span>
       </label>
       <div class="h-3.5 w-px bg-slate-300 dark:bg-slate-700"></div>
       <div class="flex items-center gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
@@ -217,12 +212,14 @@
           </div>
         </div>
 
-        <!-- Opción Eleveld Opiáceos (solo visible cuando aplica) -->
-        <div id="eleveldOpioidRow" class="hidden items-center justify-between bg-slate-50 dark:bg-[#0b111e] px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px]">
-          <span class="text-slate-600 dark:text-slate-300">Con opiáceos concomitantes (Eleveld)</span>
-          <input type="checkbox" id="chkOpioid" checked class="w-3.5 h-3.5 accent-sky-500 rounded cursor-pointer">
+        <!-- Opción Opiáceo concomitante (solo visible en Propofol Eleveld) -->
+        <div id="eleveldOpioidRow" class="hidden flex items-center justify-between bg-slate-50 dark:bg-[#0b111e] px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px]">
+          <span class="text-slate-500">Opiáceo concomitante (Eleveld):</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-sky-600 dark:text-sky-400">
+            <input type="checkbox" id="chkOpioid" checked class="accent-sky-500 rounded">
+            <span>Sí (Con opiáceos)</span>
+          </label>
         </div>
-      </div>
 
         <!-- Presets Rápidos Clínicos -->
         <div class="flex items-center gap-1 pt-0.5">
@@ -360,19 +357,6 @@
         </div>
       </div>
 
-      <!-- 1b. Cuadro Guía Clínica de Concentraciones Efecto (Ce) según Edad y Paciente -->
-      <div id="clinicalGuideBox" class="bg-gradient-to-r from-sky-500/5 via-indigo-500/5 to-transparent dark:from-sky-500/10 dark:via-indigo-500/10 bg-white dark:bg-[#111827] rounded-xl border border-sky-500/25 dark:border-sky-500/20 px-3 py-2 shrink-0 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">Guía Clínica de Ce Objetivo</span>
-            <span id="guidePatientBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Adulto · 45a · 75kg · 175cm</span>
-          </div>
-          <span id="guideNote" class="text-[10px] font-medium text-amber-700 dark:text-amber-300"></span>
-        </div>
-        <div id="guideRangesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]"></div>
-      </div>
-
       <!-- 2. Lienzo Gráfico Principal Dual-Pane (Concentraciones + BIS arriba + Tasa Infusión abajo) -->
       <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-2 flex-1 min-h-0 flex flex-col shadow-sm">
         <!-- Cabecera interna de leyenda de gráfica -->
@@ -446,46 +430,43 @@
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- PESTAÑA MÓVIL EXCLUSIVA: PACIENTE Y PARÁMETROS PK (< 1024px)         -->
-    <!-- =================================================================== -->
-    <section id="panelMobilePatient" class="hidden lg:hidden h-full flex-col gap-2 min-h-0 overflow-y-auto">
-      <div class="bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-3">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Datos Antropométricos del Paciente</h3>
-        <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <div>
-            <label class="block text-slate-400 mb-1">Sexo Biológico</label>
-            <select id="mobSex" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 font-semibold">
-              <option value="M">Masculino</option>
-              <option value="F">Femenino</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Edad (años)</label>
-            <input type="number" id="mobAge" value="45" min="1" max="105" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 font-mono font-semibold">
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Peso Total (kg)</label>
-            <input type="number" id="mobWeight" value="75" min="5" max="250" step="0.5" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 font-mono font-semibold">
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Talla (cm)</label>
-            <input type="number" id="mobHeight" value="175" min="50" max="230" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 font-mono font-semibold">
-          </div>
+    <!-- PANEL MÓVIL EXCLUSIVO DE PACIENTE Y CONSTANTES PK -->
+    <section id="panePatientMobile" class="hidden flex-1 min-h-0 flex-col gap-2 overflow-y-auto slim-scroll bg-white dark:bg-[#111827] rounded-xl border border-slate-200 dark:border-slate-800 p-3">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Datos Antropométricos</h3>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-1">Sexo Biológico</label>
+          <select id="selSexMobile" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
+            <option value="M">Hombre (♂)</option>
+            <option value="F">Mujer (♀)</option>
+          </select>
         </div>
-        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-center font-mono">
-          <div class="bg-slate-50 dark:bg-[#0b111e] p-2 rounded-lg">
-            <div class="text-[10px] text-slate-400">IMC</div>
-            <div id="mobBMI" class="text-sm font-bold">24.5</div>
-          </div>
-          <div class="bg-slate-50 dark:bg-[#0b111e] p-2 rounded-lg">
-            <div class="text-[10px] text-slate-400">LBM (James)</div>
-            <div id="mobLBM" class="text-sm font-bold text-sky-500">58.4 kg</div>
-          </div>
-          <div class="bg-slate-50 dark:bg-[#0b111e] p-2 rounded-lg">
-            <div class="text-[10px] text-slate-400">IBM (Devine)</div>
-            <div id="mobIBM" class="text-sm font-bold">70.5 kg</div>
-          </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-1">Edad (años)</label>
+          <input type="number" id="inAgeMobile" value="45" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 font-mono">
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-1">Peso Total (kg)</label>
+          <input type="number" id="inWeightMobile" value="75" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 font-mono">
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-1">Talla (cm)</label>
+          <input type="number" id="inHeightMobile" value="175" class="w-full bg-slate-50 dark:bg-[#0b111e] border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 font-mono">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 bg-slate-50 dark:bg-[#0b111e] p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-center font-mono">
+        <div>
+          <div class="text-[10px] text-slate-400">IMC</div>
+          <div id="mobBMI" class="text-sm font-bold">24.5</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400">LBM (James)</div>
+          <div id="mobLBM" class="text-sm font-bold">58.4 kg</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400">IBM (Devine)</div>
+          <div id="mobIBM" class="text-sm font-bold">70.5 kg</div>
         </div>
       </div>
 
@@ -579,7 +560,7 @@
     };
 
     const state = {
-      patient: { patientType: 'adult', age: 45, sex: 'M', weight: 75, height: 175, bmi: 24.49, lbm: 58.4, ibm: 70.5 },
+      patient: { age: 45, sex: 'M', weight: 75, height: 175, bmi: 24.49, lbm: 58.4, ibm: 70.5 },
       activeDrug: 'propofol',
       durationMin: 120,
       currentTimeMin: 0,
@@ -644,8 +625,7 @@
       let lbm = sex === 'M'
         ? 1.10 * weight - 128 * Math.pow(weight / height, 2)
         : 1.07 * weight - 148 * Math.pow(weight / height, 2);
-      const fallbackLbm = sex === 'M' ? 1.10 * weight * 0.85 : 1.07 * weight * 0.80;
-      if (lbm < 20 || isNaN(lbm)) lbm = Math.max(20, fallbackLbm);
+      lbm = Math.max(weight * 0.4, Math.min(weight * 0.98, lbm));
 
       const heightInches = height / 2.54;
       let ibm = sex === 'M'
@@ -896,163 +876,231 @@
 
     function simulateAll() {
       Object.keys(DRUGS).forEach(id => simulateChannel(id));
+      computeNeuroPDSeries();
     }
 
-    /**
-     * ============================================================================
-     * ACTUALIZACIÓN DE INTERFAZ Y SINCRONIZACIÓN DE CONTROLES
-     * ============================================================================
-     */
-    function syncPatientInputs(source) {
-      let age, sex, weight, height;
-      if (source === 'mob') {
-        age = parseFloat(document.getElementById('mobAge').value) || 45;
-        sex = document.getElementById('mobSex').value;
-        weight = parseFloat(document.getElementById('mobWeight').value) || 75;
-        height = parseFloat(document.getElementById('mobHeight').value) || 175;
-        document.getElementById('topAge').value = age;
-        document.getElementById('topSex').value = sex;
-        document.getElementById('topWeight').value = weight;
-        document.getElementById('topHeight').value = height;
-      } else {
-        age = parseFloat(document.getElementById('topAge').value) || 45;
-        sex = document.getElementById('topSex').value;
-        weight = parseFloat(document.getElementById('topWeight').value) || 75;
-        height = parseFloat(document.getElementById('topHeight').value) || 175;
-        document.getElementById('mobAge').value = age;
-        document.getElementById('mobSex').value = sex;
-        document.getElementById('mobWeight').value = weight;
-        document.getElementById('mobHeight').value = height;
+    function computeBisAtStep(ceProp, ceRemi, ceDex, age) {
+      const bis0 = 98.0;
+      const bisMin = 0.0;
+      const ce50Base = 3.08 * Math.exp(-0.00635 * (age - 35));
+
+      const remiFactor = ceRemi > 0 ? (1 - 0.18 * (ceRemi / (ceRemi + 4.0))) : 1.0;
+      const dexFactor = ceDex > 0 ? (1 - 0.25 * (ceDex / (ceDex + 0.5))) : 1.0;
+      const effectiveCe50 = Math.max(0.8, ce50Base * remiFactor * dexFactor);
+
+      const ceEffective = ceProp + (ceDex * 1.45);
+
+      if (ceEffective <= 0.001) {
+        return { bis: bis0, ce50: effectiveCe50, ratio: 0 };
       }
 
-      const { bmi, lbm, ibm } = calcAnthropometrics(age, sex, weight, height);
-      state.patient = { age, sex, weight, height, bmi, lbm, ibm };
+      const gamma = ceEffective <= effectiveCe50 ? 1.47 : 1.89;
+      const powCe = Math.pow(ceEffective, gamma);
+      const pow50 = Math.pow(effectiveCe50, gamma);
+      const bis = bis0 - (bis0 - bisMin) * (powCe / (powCe + pow50));
 
-      document.getElementById('chipBMI').textContent = `IMC ${bmi.toFixed(1)}`;
-      document.getElementById('chipLBM').textContent = `LBM ${lbm.toFixed(1)}`;
-      document.getElementById('chipIBM').textContent = `IBM ${ibm.toFixed(1)}`;
-
-      document.getElementById('mobBMI').textContent = bmi.toFixed(1);
-      document.getElementById('mobLBM').textContent = `${lbm.toFixed(1)} kg`;
-      document.getElementById('mobIBM').textContent = `${ibm.toFixed(1)} kg`;
+      return {
+        bis: Math.max(0, Math.min(98, bis)),
+        ce50: effectiveCe50,
+        ratio: ceEffective / effectiveCe50
+      };
     }
 
-    function updateChannelUI() {
-      const id = state.activeDrug;
-      const cfg = DRUGS[id];
-      const ch = state.channels[id];
+    function computeNeuroPDSeries() {
+      const totalSteps = Math.round(state.durationMin * 6);
+      const age = state.patient.age;
+      const series = [];
 
-      // Estilo de pestañas de fármacos
-      document.querySelectorAll('.drug-tab').forEach(btn => {
-        const dId = btn.dataset.drug;
-        const isSelected = dId === id;
-        const colors = {
-          propofol: isSelected ? 'border-2 border-sky-500 bg-sky-500/10' : 'border border-slate-200 dark:border-slate-800',
-          remifentanil: isSelected ? 'border-2 border-rose-500 bg-rose-500/10' : 'border border-slate-200 dark:border-slate-800',
-          dexmedetomidine: isSelected ? 'border-2 border-emerald-500 bg-emerald-500/10' : 'border border-slate-200 dark:border-slate-800'
+      for (let s = 0; s <= totalSteps; s++) {
+        const ceProp = (state.channels.propofol.enabled && state.channels.propofol.simData[s])
+          ? state.channels.propofol.simData[s].ce : 0;
+        const ceRemi = (state.channels.remifentanil.enabled && state.channels.remifentanil.simData[s])
+          ? state.channels.remifentanil.simData[s].ce : 0;
+        const ceDex = (state.channels.dexmedetomidine.enabled && state.channels.dexmedetomidine.simData[s])
+          ? state.channels.dexmedetomidine.simData[s].ce : 0;
+
+        const pd = computeBisAtStep(ceProp, ceRemi, ceDex, age);
+        series.push({
+          time: +(s / 6).toFixed(4),
+          bis: pd.bis,
+          ce50: pd.ce50,
+          ratio: pd.ratio,
+          ceProp,
+          ceRemi,
+          ceDex
+        });
+      }
+      state.bisSeries = series;
+    }
+
+    function getDSAPhenotype(pdPoint) {
+      const { bis, ratio, ceDex, ceRemi } = pdPoint;
+      if (ratio < 0.25) {
+        return {
+          badge: 'Vigilia (Beta)',
+          shortLabel: 'Vigilia Despierta',
+          desc: 'Actividad Beta/Gamma baja difusa (13–30 Hz); sin banda Alfa frontal.'
         };
-        btn.className = `drug-tab flex flex-col items-start p-2 rounded-lg ${colors[dId]} transition text-left relative`;
-      });
-
-      document.getElementById('activeDrugDot').style.backgroundColor = cfg.color;
-      document.getElementById('activeDrugTitle').textContent = `Canal: ${cfg.name}`;
-      document.getElementById('chkDrugActive').checked = ch.enabled;
-
-      // Modelos PK
-      const modelSel = document.getElementById('modelSelect');
-      modelSel.innerHTML = '';
-      cfg.models.forEach(m => {
-        const opt = document.createElement('option');
-        opt.value = m.id;
-        opt.textContent = m.name;
-        modelSel.appendChild(opt);
-      });
-      modelSel.value = ch.model;
-
-      // Concentraciones
-      const concSel = document.getElementById('concSelect');
-      concSel.innerHTML = '';
-      cfg.concentrations.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c.value;
-        opt.textContent = c.label;
-        concSel.appendChild(opt);
-      });
-      concSel.value = ch.concentration;
-
-      // Fila Eleveld opiáceos
-      const opRow = document.getElementById('eleveldOpioidRow');
-      if (ch.model === 'eleveld_prop') {
-        opRow.classList.remove('hidden');
-        opRow.classList.add('flex');
-        document.getElementById('chkOpioid').checked = ch.withOpioid;
+      } else if (ratio < 0.65) {
+        return {
+          badge: 'Excitación β',
+          shortLabel: 'Sedación / Beta Paradójica',
+          desc: 'Aumento de potencia en banda Beta (13–25 Hz) por desinhibición cortical.'
+        };
+      } else if (ratio < 0.95) {
+        return {
+          badge: 'Transición LOC',
+          shortLabel: 'Pérdida Consciencia (LOC)',
+          desc: 'Descenso de Beta hacia Alfa (10–12 Hz) + inicio de ondas Lentas/Delta.'
+        };
+      } else if (ratio <= 1.65 && bis >= 35) {
+        const extra = ceDex > 0.25 ? ' + husos Dex (12–16 Hz)' : (ceRemi > 2 ? ' (estable sin intrusión β)' : '');
+        return {
+          badge: 'Rieles α + δ',
+          shortLabel: 'Anestesia Quirúrgica Óptima',
+          desc: `Patrón clásico de doble banda: Alfa coherente (8–12 Hz) + Delta intensa (0.1–4 Hz)${extra}.`
+        };
+      } else if (ratio <= 2.1 && bis >= 22) {
+        return {
+          badge: 'Delta Profundo',
+          shortLabel: 'Plano Profundo (δ dominante)',
+          desc: 'Atenuación de la banda Alfa frontal; predominio de ondas lentas Delta de gran amplitud.'
+        };
       } else {
-        opRow.classList.add('hidden');
-        opRow.classList.remove('flex');
+        return {
+          badge: 'Burst Suppr.',
+          shortLabel: 'Brotes de Supresión',
+          desc: 'Periodos isoeléctricos negros intercalados con descargas verticales de banda ancha (sobredosis).'
+        };
       }
-
-      // Unidades KPI y umbral despertar
-      document.getElementById('kpiUnitCe').textContent = cfg.concUnit;
-      document.getElementById('kpiUnitCp').textContent = cfg.concUnit;
-      document.getElementById('kpiUnitDose').textContent = cfg.doseUnit;
-      document.getElementById('wakeThresholdInput').value = ch.wakeThreshold;
-
-      const modelObj = cfg.models.find(m => m.id === ch.model);
-      document.getElementById('chartHeaderTitle').textContent = `${cfg.name} (${modelObj ? modelObj.name : ''})`;
-
-      renderEventsTable();
-      updatePKModalContent();
     }
 
-    function renderEventsTable() {
-      const id = state.activeDrug;
-      const cfg = DRUGS[id];
-      const ch = state.channels[id];
-      const container = document.getElementById('eventList');
-      const sorted = [...ch.events].sort((a, b) => a.time - b.time);
+    function renderMiniDSA(hoverIdx) {
+      const canvas = document.getElementById('dsaMiniCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
 
-      if (!sorted.length) {
-        container.innerHTML = `<div class="py-6 text-center text-[11px] text-slate-400">Sin pasos programados. Añade un objetivo CeT / CpT o tasa abajo.</div>`;
-        return;
-      }
+      ctx.fillStyle = '#050814';
+      ctx.fillRect(0, 0, W, H);
 
-      const modeNames = {
-        'TCI_Ce': 'CeT',
-        'TCI_Cp': 'CpT',
-        'MAN_mg_kg_h': 'mg/kg/h',
-        'MAN_mcg_kg_min': 'mcg/kg/min',
-        'MAN_ml_h': 'ml/h'
+      const windowSteps = 70;
+      const cols = W;
+
+      const powerToColor = (p) => {
+        const v = Math.max(0, Math.min(1, p));
+        if (v < 0.08) return [6, 12, 34];
+        if (v < 0.28) {
+          const t = (v - 0.08) / 0.20;
+          return [Math.round(6 + 10 * t), Math.round(25 + 115 * t), Math.round(70 + 150 * t)];
+        }
+        if (v < 0.55) {
+          const t = (v - 0.28) / 0.27;
+          return [Math.round(16 + 40 * t), Math.round(140 + 85 * t), Math.round(220 - 110 * t)];
+        }
+        if (v < 0.80) {
+          const t = (v - 0.55) / 0.25;
+          return [Math.round(56 + 195 * t), Math.round(225 + 15 * t), Math.round(110 - 95 * t)];
+        }
+        const t = (v - 0.80) / 0.20;
+        return [255, Math.round(240 - 195 * t), Math.round(15 + 10 * t)];
       };
 
-      container.innerHTML = sorted.map(ev => {
-        const isStop = ev.val === 0 && (!ev.bolus || ev.bolus === 0);
-        const unitStr = ev.mode.startsWith('TCI_') ? cfg.concUnit : '';
-        return `
-          <div class="grid grid-cols-12 gap-1 items-center px-2 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-            <div class="col-span-2 font-mono font-bold text-slate-700 dark:text-slate-200">${ev.time}m</div>
-            <div class="col-span-4">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${isStop ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">
-                ${isStop ? 'Parada (0)' : modeNames[ev.mode]}
-              </span>
-            </div>
-            <div class="col-span-3 font-mono font-semibold text-slate-800 dark:text-slate-100">
-              ${ev.val} <span class="text-[9px] text-slate-400">${unitStr}</span>
-            </div>
-            <div class="col-span-2 font-mono text-[11px] text-slate-500">
-              ${ev.bolus > 0 ? `+${ev.bolus}${cfg.bolusUnit}` : '—'}
-            </div>
-            <div class="col-span-1 text-right">
-              <button onclick="removeStep(${ev.id})" class="text-slate-400 hover:text-rose-500 font-bold px-1" title="Eliminar">×</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const img = ctx.createImageData(W, H);
+      const data = img.data;
+
+      for (let x = 0; x < cols; x++) {
+        const offset = Math.round(((x / (cols - 1)) - 1) * windowSteps);
+        const sIdx = Math.max(0, Math.min(state.bisSeries.length - 1, hoverIdx + offset));
+        const pt = state.bisSeries[sIdx] || { ratio: 0, bis: 98, ceDex: 0, ceRemi: 0 };
+        const r = pt.ratio;
+
+        const isSuppressedColumn = (r > 2.05 || pt.bis < 23) && ((sIdx * 7 + x) % 11 < 6);
+        const isBurstColumn = (r > 2.05 || pt.bis < 23) && !isSuppressedColumn;
+
+        const alphaCenterFreq = r < 0.65
+          ? 21 - 6 * (r / 0.65)
+          : Math.max(8.5, 11.5 - 2.0 * Math.min(1, (r - 0.65)));
+
+        for (let y = 0; y < H; y++) {
+          const freq = 30 * (1 - y / (H - 1));
+          let power = 0.05;
+          const jitter = 0.04 * Math.sin(x * 0.45 + y * 0.7) + 0.03 * Math.cos(x * 0.23 - y * 0.5);
+
+          if (isSuppressedColumn) {
+            power = 0.03 + Math.max(0, jitter * 0.3);
+          } else if (isBurstColumn) {
+            power = (freq < 24 ? 0.85 - (freq / 32) : 0.25) + jitter;
+          } else if (r < 0.25) {
+            power = 0.18 + 0.16 * Math.exp(-Math.pow((freq - 20) / 8, 2)) + jitter;
+          } else if (r < 0.65) {
+            const betaAmp = 0.68 * ((r - 0.25) / 0.40 + 0.35);
+            power = 0.14 + betaAmp * Math.exp(-Math.pow((freq - alphaCenterFreq) / 4.2, 2)) + jitter;
+          } else {
+            const deltaAmp = Math.min(0.98, 0.55 + 0.35 * Math.min(1.3, r - 0.5));
+            const deltaBand = deltaAmp * Math.exp(-Math.pow((freq - 1.8) / 2.3, 2));
+
+            const alphaFade = r > 1.65 ? Math.max(0.15, 1 - (r - 1.65) * 1.4) : 1.0;
+            const alphaAmp = 0.90 * alphaFade;
+            const alphaWidth = pt.ceDex > 0.25 ? 2.6 : 1.8;
+            const alphaBand = alphaAmp * Math.exp(-Math.pow((freq - alphaCenterFreq) / alphaWidth, 2));
+
+            const highFreqSuppression = freq > 16 ? 0.04 : 0.10;
+            power = highFreqSuppression + deltaBand + alphaBand + jitter;
+          }
+
+          const [cr, cg, cb] = powerToColor(power);
+          const pIdx = (y * W + x) * 4;
+          data[pIdx] = cr;
+          data[pIdx + 1] = cg;
+          data[pIdx + 2] = cb;
+          data[pIdx + 3] = 255;
+        }
+      }
+
+      ctx.putImageData(img, 0, 0);
+
+      const y10Hz = Math.round(H * (1 - 10 / 30));
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      ctx.moveTo(0, y10Hz);
+      ctx.lineTo(W, y10Hz);
+      ctx.stroke();
     }
 
-    function removeStep(evId) {
-      const ch = state.channels[state.activeDrug];
-      ch.events = ch.events.filter(e => e.id !== evId);
-      recalcAndRender();
+    function computeDecrementMetrics(stateVec, pk, wakeCe) {
+      let s = [...stateVec];
+      const cp0 = s[0] / pk.v1;
+      const ce0 = s[3];
+
+      let wakeMin = 0;
+      let cshtMin = 0;
+      let wakeFound = ce0 <= wakeCe;
+      let cshtFound = cp0 <= 0.001;
+
+      const maxSimMin = 180;
+      const step = 0.25;
+      for (let t = step; t <= maxSimMin; t += step) {
+        s = stepPK(s, 0, pk, step);
+        const cp = s[0] / pk.v1;
+        const ce = s[3];
+        if (!wakeFound && ce <= wakeCe) {
+          wakeMin = t;
+          wakeFound = true;
+        }
+        if (!cshtFound && cp <= cp0 * 0.5) {
+          cshtMin = t;
+          cshtFound = true;
+        }
+        if (wakeFound && cshtFound) break;
+      }
+      return {
+        wakeMin: wakeFound ? wakeMin : maxSimMin,
+        wakeCapped: !wakeFound,
+        cshtMin: cshtFound ? cshtMin : 0
+      };
     }
 
     function formatClock(minVal) {
@@ -1590,18 +1638,21 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      // Tema claro / oscuro
-      document.getElementById('btnTheme').addEventListener('click', () => {
-        document.documentElement.classList.toggle('dark');
-        drawChart();
-      });
+      function updatePatientField(field, val) {
+        state.patient[field] = val;
+        document.getElementById('inAge').value = state.patient.age;
+        document.getElementById('inAgeMobile').value = state.patient.age;
+        document.getElementById('inWeight').value = state.patient.weight;
+        document.getElementById('inWeightMobile').value = state.patient.weight;
+        document.getElementById('inHeight').value = state.patient.height;
+        document.getElementById('inHeightMobile').value = state.patient.height;
+        document.getElementById('selSexMobile').value = state.patient.sex;
+        document.getElementById('btnSexTop').textContent = state.patient.sex === 'M' ? '♂ H' : '♀ M';
+        recalcAndRender();
+      }
 
-      // Entradas demográficas (Barra superior y pestaña móvil)
-      ['topSex', 'topAge', 'topWeight', 'topHeight'].forEach(id => {
-        document.getElementById(id).addEventListener('input', () => {
-          syncPatientInputs('top');
-          recalcAndRender();
-        });
+      document.getElementById('btnSexTop').addEventListener('click', () => {
+        updatePatientField('sex', state.patient.sex === 'M' ? 'F' : 'M');
       });
       document.getElementById('selSexMobile').addEventListener('change', (e) => updatePatientField('sex', e.target.value));
       ['inAge', 'inAgeMobile'].forEach(id => {
@@ -1638,9 +1689,9 @@
         recalcAndRender();
       });
 
-      document.getElementById('concSelect').addEventListener('change', (e) => {
-        state.channels[state.activeDrug].concentration = parseFloat(e.target.value);
-        recalcAndRender();
+      document.getElementById('selMode').addEventListener('change', (e) => {
+        state.channels[state.activeDrug].mode = e.target.value;
+        updateStepUnitLabel();
       });
 
       document.getElementById('chkOpioid').addEventListener('change', (e) => {
